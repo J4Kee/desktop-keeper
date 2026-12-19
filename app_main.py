@@ -979,10 +979,6 @@ class HomeScreen(BoxLayout):
             b.bind(on_release=lambda *a, m=mode: self._set_clean_mode(m))
             self._clean_buttons[mode] = b
             bar.add_widget(b)
-        diag = ui_button("诊断", 32, kind="light", font_size=dp(12),
-                         size_hint=(None, None), size=(dp(50), dp(32)))
-        diag.bind(on_release=lambda *a: self._show_diag())
-        bar.add_widget(diag)
         refresh = ui_button("刷新数据", 32, kind="primary", font_size=dp(12),
                             size_hint=(None, None), size=(dp(76), dp(32)))
         refresh.bind(on_release=lambda *a: self._refresh())
@@ -1095,9 +1091,6 @@ class HomeScreen(BoxLayout):
                     rec["overlay_removed"] = True
 
             self._jump_remove_evt = Clock.schedule_once(remove, 0.5)
-            if rec is not None:
-                # 2 秒还没等到系统界面接管，就浮一条诊断卡，方便当场截图
-                Clock.schedule_once(lambda dt3: self._show_diag_card(rec), 2.0)
 
         Clock.schedule_once(do, 0.05)
 
