@@ -1,0 +1,33 @@
+[app]
+
+# App 显示名（手机上图标下面那行字）
+title = 桌面管家
+
+# 包名 = package.domain + "." + package.name = com.desktopkeeper.app
+package.name = app
+package.domain = com.desktopkeeper
+
+# 源码就在当前目录（output/app）
+source.dir = .
+source.include_exts = py,png,jpg,kv,atlas
+
+version = 0.1.0
+
+# 需要装进包里的 Python 库：python3 + kivy + pyjnius（调安卓接口用的桥）
+requirements = python3,kivy,pyjnius
+
+orientation = portrait
+fullscreen = 0
+
+# 安卓权限：Android 11 以上，要列出手机上所有 App 必须声明这个权限
+android.permissions = android.permission.QUERY_ALL_PACKAGES
+
+# 目标安卓版本 / 最低支持版本
+android.api = 34
+android.minapi = 24
+
+# 只打 64 位（荣耀手机都是 64 位），打包更快、包更小
+android.archs = arm64-v8a
+
+android.allow_backup = False
+p4a.bootstrap = sdl2

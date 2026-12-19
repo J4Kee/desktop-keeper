@@ -1,0 +1,27 @@
+name: Build APK
+
+# 每次 push 到 main，或者手动点按钮，都会在 GitHub 云端自动打 APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 取出代码
+        uses: actions/checkout@v4
+
+      - name: 用 buildozer 打 APK
+        id: buildozer
+        uses: ArtemSBulgakov/buildozer-action@v1
+        with:
+          command: buildozer android debug
+          buildozer_version: stable
+
+      - name: 上传打好的 APK（在 Actions 页面下载）
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktopkeeper-apk
+          path: ${{ steps.buildozer.outputs.files }}
