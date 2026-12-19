@@ -71,7 +71,7 @@ from kivy.app import App
 from kivy.clock import Clock
 from kivy.core.clipboard import Clipboard
 from kivy.core.window import Window
-from kivy.graphics import Color, Ellipse, Rectangle, RoundedRectangle
+from kivy.graphics import Color, Ellipse, Rectangle, RoundedRectangle, Line, Rotate
 from kivy.metrics import dp
 from kivy.properties import NumericProperty
 from kivy.uix.behaviors import ButtonBehavior
@@ -305,34 +305,29 @@ class CrashScreen(ScrollView):
 
 
 class SpinCircle(Widget):
-    """丝滑转圈： Animation 每帧改 t(0→1)，回调里用三角函数让小圆点绕圈。
-    只用 Ellipse + NumericProperty + Animation，兼容这个精简版 Kivy。"""
-    spin_t = NumericProperty(0)
-
+    """标准 spinner：一段 270° 圆弧 + 图形级旋转，丝滑转圈。
+    用 Line(circle=) 画弧 + Rotate 指令 + Animation 驱动，兼容精简版 Kivy。"""
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+        self._rot = None
         with self.canvas:
-            Color(*SUB)                       # 淡灰底圈
-            self._track = Ellipse(size=(dp(34), dp(34)))
-            Color(*ACCENT)                    # 高亮小圆点，绕圈跑
-            self._dot = Ellipse(size=(dp(11), dp(11)))
-        self.bind(pos=self._redraw, size=self._redraw, spin_t=self._redraw)
+            Color(*SUB)                                   # 淡灰完整底圈
+            self._track = Line(circle=(0, 0, dp(15)), width=dp(2.5))
+            Color(*ACCENT)                                # 高亮圆弧（270°）
+            self._rot = Rotate(angle=0, origin=(0, 0))
+            self._arc = Line(circle=(0, 0, dp(15), 0, 270), width=dp(3))
+        self.bind(pos=self._redraw, size=self._redraw)
         self._redraw()
-        anim = Animation(spin_t=1, duration=0.8)
+        anim = Animation(angle=360, duration=0.8)
         anim.repeat = True
-        anim.start(self)
+        anim.start(self._rot)
 
     def _redraw(self, *args):
-        # 底圈居中
         cx = self.x + self.width / 2
         cy = self.y + self.height / 2
-        self._track.pos = (cx - dp(17), cy - dp(17))
-        # 小圆点绕半径 12 的圆跑；spin_t 从 0→1 转一圈
-        import math
-        ang = self.spin_t * 2 * math.pi
-        r = dp(12)
-        self._dot.pos = (cx + r * math.cos(ang) - dp(5.5),
-                         cy + r * math.sin(ang) - dp(5.5))
+        self._track.circle = (cx, cy, dp(15))
+        self._arc.circle = (cx, cy, dp(15), 0, 270)
+        self._rot.origin = (cx, cy)
 
 
 class BusyOverlay(FloatLayout):
@@ -392,20 +387,59 @@ class HomeScreen(BoxLayout):
         self.switch("desktop")
 
     # 切换只显示已建好的页面，不再每次重建（解决卡顿）
+    def _page_key(self, tab):
+        """每个 tab+模式 一个缓存 key，切换时命中缓存直接显示，不重建。"""
+        mode = self.desktop_mode if tab == "desktop" else self.clean_mode
+        return "%s:%s" % (tab, mode)
+
     def switch(self, tab):
         self.current_tab = tab
         self.tab_desktop.bold = tab == "desktop"
         self.tab_desktop.color = ACCENT if tab == "desktop" else SUB
         self.tab_cleanup.bold = tab == "cleanup"
         self.tab_cleanup.color = ACCENT if tab == "cleanup" else SUB
+        key = self._page_key(tab)
         self.content.clear_widgets()
-        if tab not in self._pages:
-            self._pages[tab] = self._desktop_page() if tab == "desktop" else self._cleanup_page()
-        self.content.add_widget(self._pages[tab])
+        if key not in self._pages:
+            # 首次进入这个模式才构建，其余都走缓存
+            self._pages[key] = self._desktop_page() if tab == "desktop" else self._cleanup_page()
+        self.content.add_widget(self._pages[key])
 
     def _invalidate(self):
+        """数据真的变了（刷新/分组改动）才清缓存重建。"""
         self._pages.clear()
         self.switch(self.current_tab)
+
+    def _show_mode(self, tab, buttons):
+        """切换模式：命中缓存瞬间显示（不卡），未命中才在展示区转圈后构建。
+        快速连点只会构建一次目标模式，不会堆积重建任务。"""
+        key = self._page_key(tab)
+        # 先把高亮切过去
+        for m, b in getattr(self, buttons, {}).items():
+            b.color = ACCENT if m == (self.desktop_mode if tab == "desktop" else self.clean_mode) else SUB
+            b.bold = (m == (self.desktop_mode if tab == "desktop" else self.clean_mode))
+        if key in self._pages:
+            # 缓存命中：直接切换，无转圈、无重建
+            self.content.clear_widgets()
+            self.content.add_widget(self._pages[key])
+            return
+        # 缓存未命中：在展示区显示内联转圈（不暗背景），延后构建
+        spinner = FloatLayout()
+        ring = SpinCircle(size_hint=(None, None), size=(dp(42), dp(42)))
+        ring.pos_hint = {"center_x": 0.5, "center_y": 0.5}
+        spinner.add_widget(ring)
+        self.content.clear_widgets()
+        self.content.add_widget(spinner)
+
+        def build(dt):
+            try:
+                if key not in self._pages:
+                    self._pages[key] = self._desktop_page() if tab == "desktop" else self._cleanup_page()
+                self.content.clear_widgets()
+                self.content.add_widget(self._pages[key])
+            except Exception:
+                save_crash(traceback.format_exc())
+        Clock.schedule_once(build, 0.016)
 
     # ----- 清爽桌面 -----
     def _desktop_page(self):
@@ -507,22 +541,7 @@ class HomeScreen(BoxLayout):
         if mode == self.desktop_mode:
             return
         self.desktop_mode = mode
-        # 1) 立刻把三个小标签的高亮切过去，点击瞬间就有反馈（按模式取按钮，不靠顺序）
-        for m, b in getattr(self, "_mode_buttons", {}).items():
-            b.color = ACCENT if m == mode else SUB
-            b.bold = (m == mode)
-        # 2) 立刻显示转圈，告诉用户"正在切换"（加到顶层 Window，跟跳转转圈一致）
-        overlay = BusyOverlay("正在切换…")
-        Window.add_widget(overlay)
-        # 3) 页面重建延后到下一帧，让点击/转圈先画出来，不卡手感
-        def rebuild(dt):
-            try:
-                self._invalidate()
-            except Exception:
-                save_crash(traceback.format_exc())
-            if overlay in Window.children:
-                Window.remove_widget(overlay)
-        Clock.schedule_once(rebuild, 0.016)
+        self._show_mode("desktop", "_mode_buttons")
 
     # ----- 清理建议 -----
     def _cleanup_page(self):
@@ -532,7 +551,8 @@ class HomeScreen(BoxLayout):
         box.bind(minimum_height=box.setter("height"))
 
         search = TextInput(text=self.search_text, hint_text="搜索应用名 / 包名，直接找到要清理的应用",
-                           font_size=dp(13), size_hint_y=None, height=dp(42),
+                           font_size=dp(13), size_hint_y=None, height=dp(44),
+                           padding=[dp(10), dp(10), dp(10), dp(10)],
                            background_color=(1, 1, 1, 1), foreground_color=TEXT)
         search.bind(text=self._on_search)
         box.add_widget(search)
@@ -597,21 +617,7 @@ class HomeScreen(BoxLayout):
         if mode == self.clean_mode:
             return
         self.clean_mode = mode
-        # 立即高亮切过去
-        for m, b in getattr(self, "_clean_buttons", {}).items():
-            b.color = ACCENT if m == mode else SUB
-            b.bold = (m == mode)
-        # 立即显示转圈
-        overlay = BusyOverlay("正在切换…")
-        Window.add_widget(overlay)
-        def rebuild(dt):
-            try:
-                self._invalidate()
-            except Exception:
-                save_crash(traceback.format_exc())
-            if overlay in Window.children:
-                Window.remove_widget(overlay)
-        Clock.schedule_once(rebuild, 0.016)
+        self._show_mode("cleanup", "_clean_buttons")
 
     def _refresh(self):
         self.apps = scanner.get_installed_apps()
