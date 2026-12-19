@@ -1,9 +1,14 @@
 name: Build APK
 
-# 每次 push 到 main，或者手动点按钮，都会在 GitHub 云端自动打 APK
+# 只有「会影响 APK 本身」的文件变化才打包（避免热更新代码每次 push 都白等 5 分钟）
+# 纯 Python 代码改动（app_main.py / desktopkeeper / tests）由手机上的热更新处理，不用打包
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'app_main.py'
+      - 'desktopkeeper/**'
+      - 'tests/**'
   workflow_dispatch:
 
 # 需要写权限：打包失败时把日志推到 ci-logs 分支（让 AI 能直接读日志，不用人截图）
