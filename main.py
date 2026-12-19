@@ -288,6 +288,13 @@ class HomeScreen(BoxLayout):
 
     # ----- 清爽桌面页 -----
     def _desktop_page(self):
+        if not self.apps:
+            # 一个都没扫到：把调试信息显示出来，方便排查
+            info = "已扫描到 0 个应用\n\n调试信息（截图发给 AI）：\n"
+            for k, v in scanner.LAST_SCAN_DEBUG.items():
+                info += "\n%s: %s" % (k, v)
+            info += "\n\n（电脑预览时这里是演示数据，手机上才是真实扫描）"
+            return CrashScreen(info)
         scroll = ScrollView(do_scroll_x=False)
         box = BoxLayout(orientation="vertical", padding=[dp(16), dp(8), dp(16), dp(24)],
                         spacing=dp(10), size_hint_y=None)

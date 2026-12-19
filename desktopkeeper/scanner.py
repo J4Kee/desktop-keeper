@@ -51,37 +51,66 @@ def demo_apps():
     return result
 
 
+# 真机扫描时的调试信息（界面上扫到 0 个应用时显示出来，方便排查）
+LAST_SCAN_DEBUG = {}
+
+
 def _scan_android():
     """真机：用 pyjnius 调安卓的 PackageManager 读已装 App。"""
     from jnius import autoclass
 
+    d = LAST_SCAN_DEBUG
+    d.clear()
+    d.update({"stage": "start", "total": None, "skipped_no_launch": 0, "errors": []})
+
     activity = autoclass("org.kivy.android.PythonActivity").mActivity
+    d["stage"] = "got_activity"
     pm = activity.getPackageManager()
     infos = pm.getInstalledApplications(0)
+    d["stage"] = "got_infos"
 
-    # 用下标循环取（比直接 for 更稳，pyjnius 对 Java List 的支持因版本而异）
     count = infos.size()
+    d["total"] = count
     apps = []
     for i in range(count):
         try:
             info = infos.get(i)
+        except Exception as e:
+            if len(d["errors"]) < 5:
+                d["errors"].append("get(%d): %s: %s" % (i, type(e).__name__, e))
+            continue
+        try:
             package = str(info.packageName)
-            # 跳过没有启动图标的系统组件，只留普通应用
-            if not pm.getLaunchIntentForPackage(package):
-                continue
+        except Exception as e:
+            if len(d["errors"]) < 5:
+                d["errors"].append("packageName(%d): %s: %s" % (i, type(e).__name__, e))
+            continue
+        # 跳过没有启动图标的系统组件，只留普通应用；查失败就当它有（不跳过）
+        try:
+            has_launch = pm.getLaunchIntentForPackage(package) is not None
+        except Exception as e:
+            if len(d["errors"]) < 5:
+                d["errors"].append("launch(%s): %s: %s" % (package, type(e).__name__, e))
+            has_launch = True
+        if not has_launch:
+            d["skipped_no_launch"] += 1
+            continue
+        try:
             label = pm.getApplicationLabel(info)
             name = str(label.toString()) if label is not None else package
-            apps.append({
-                "name": name,
-                "package": package,
-                "category": classify(name, package),
-                "size_mb": None,      # 真机第一版先不取大小，后面再补
-                "days_unused": None,  # 真机第一版先不取使用时间，后面再补
-            })
-        except Exception:
-            # 单个 App 读失败就跳过，别让整个列表崩掉
-            continue
+        except Exception as e:
+            if len(d["errors"]) < 5:
+                d["errors"].append("label(%s): %s: %s" % (package, type(e).__name__, e))
+            name = package
+        apps.append({
+            "name": name,
+            "package": package,
+            "category": classify(name, package),
+            "size_mb": None,      # 真机第一版先不取大小，后面再补
+            "days_unused": None,  # 真机第一版先不取使用时间，后面再补
+        })
     apps.sort(key=lambda a: a["name"])
+    d["stage"] = "done"
     return apps
 
 
