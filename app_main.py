@@ -305,25 +305,21 @@ class Avatar(FloatLayout):
 
 class SelectBadge(Widget):
     """多选时图标右上角的勾选圈，按荣耀桌面多选复刻：
-    未选中=灰色半透明圆 + 白色描边（能透出底下图标），
-    选中=蓝色实心圆 + 白色描边 + 白色对勾。
-    白底卡片上白边会消失，所以额外加一圈深色细外圈，深浅背景都看得清。"""
-    _UNSELECTED_FILL = (0.35, 0.35, 0.35, 0.55)
+    未选中=淡灰半透明圆 + 一圈细白边（轻，不抢眼）；
+    选中=蓝色实心圆 + 细白边 + 小白勾。
+    白底上靠灰色填充本身显边界，不再叠深色外圈（之前那圈太粗太生硬）。"""
+    _UNSELECTED_FILL = (0.35, 0.35, 0.35, 0.35)
     _WHITE_BORDER = (1, 1, 1, 1)
-    _DARK_RIM = (0.16, 0.18, 0.22, 0.55)
 
     def __init__(self, selected=False, **kwargs):
         super().__init__(**kwargs)
         with self.canvas:
             self._fill = Color(*self._UNSELECTED_FILL)
             self._ellipse = Ellipse()
-            # 深色外圈先画、白圈后画：白底上靠深色圈显边界，图标上靠白圈显边界
-            self._rim_color = Color(*self._DARK_RIM)
-            self._rim = Line(width=dp(3.5))
             self._white_color = Color(*self._WHITE_BORDER)
-            self._line = Line(width=dp(1.5))
+            self._line = Line(width=dp(1.2))  # 单层细白边，不再双圈
         self._check = Label(text="✓", color=WHITE, bold=True,
-                            font_size=dp(13), halign="center", valign="middle")
+                            font_size=dp(10), halign="center", valign="middle")
         self.add_widget(self._check)
         self.bind(pos=self._redraw, size=self._redraw)
         self.set_selected(selected)
@@ -336,9 +332,7 @@ class SelectBadge(Widget):
     def _redraw(self, *args):
         self._ellipse.pos = self.pos
         self._ellipse.size = self.size
-        circle = (self.center_x, self.center_y, self.width / 2)
-        self._rim.circle = circle
-        self._line.circle = circle
+        self._line.circle = (self.center_x, self.center_y, self.width / 2)
         self._check.pos = (self.x, self.y - dp(1))
         self._check.size = self.size
         self._check.text_size = self.size
@@ -404,8 +398,8 @@ class AppTile(ButtonBehavior, FloatLayout):
         self.name.pos = (self.x, self.y + dp(2))
         self.name.text_size = (self.width, dp(18))
         if self._badge is not None:
-            # 勾选圈贴在图标右上角，稍微压在图标边上（图标右边缘 cx+23，顶边 y+h-6）
-            self._badge.pos = (cx + dp(10), self.y + self.height - dp(30))
+            # 勾选圈缩小到 13dp，轻贴图标右上角、一半压在图标上（图标右缘 cx+23，顶边 y+h-6）
+            self._badge.pos = (cx + dp(11), self.y + self.height - dp(20))
 
     def set_multi(self, multi, selected=False):
         """进出多选只挂/摘勾选圈，不重建格子——图标不会闪回字母版。"""
@@ -414,7 +408,7 @@ class AppTile(ButtonBehavior, FloatLayout):
         self.multi = multi
         if multi and self._badge is None:
             self._badge = SelectBadge(selected=selected, size_hint=(None, None),
-                                      size=(dp(20), dp(20)))
+                                      size=(dp(13), dp(13)))
             self.add_widget(self._badge)   # 最后加 = 最上层，图标盖不住它
         elif not multi and self._badge is not None:
             self.remove_widget(self._badge)
