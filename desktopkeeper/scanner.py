@@ -144,6 +144,7 @@ def _scan_android():
             note_err("queryIntentActivities", e)
 
     apps.sort(key=lambda a: a["name"])
+    d["icon_count"] = sum(1 for a in apps if a.get("icon_path"))
     d["stage"] = "done"
     return apps
 
@@ -197,7 +198,10 @@ def _app_icon(pm, info, package):
         finally:
             out.close()
         return path if os.path.isfile(path) else None
-    except Exception:
+    except Exception as e:
+        errs = LAST_SCAN_DEBUG.setdefault("icon_errors", [])
+        if len(errs) < 3:
+            errs.append("%s: %s: %s" % (package, type(e).__name__, e))
         return None
 
 

@@ -7,6 +7,7 @@
 
 import os
 import sys
+import time
 import traceback
 
 from kivy.config import Config
@@ -65,11 +66,12 @@ def register_chinese_font():
 
 register_chinese_font()
 
+from kivy.animation import Animation
 from kivy.app import App
 from kivy.clock import Clock
 from kivy.core.clipboard import Clipboard
 from kivy.core.window import Window
-from kivy.graphics import Color, Ellipse, RoundedRectangle
+from kivy.graphics import Color, Ellipse, Rectangle, RoundedRectangle
 from kivy.metrics import dp
 from kivy.uix.behaviors import ButtonBehavior
 from kivy.uix.boxlayout import BoxLayout
@@ -81,6 +83,7 @@ from kivy.uix.label import Label
 from kivy.uix.popup import Popup
 from kivy.uix.scrollview import ScrollView
 from kivy.uix.textinput import TextInput
+from kivy.uix.widget import Widget
 
 from desktopkeeper import cleanup, groups, scanner
 
@@ -280,6 +283,35 @@ class CrashScreen(ScrollView):
         self.add_widget(wrap_label(text, 12, RED))
 
 
+class BusyOverlay(FloatLayout):
+    """点按后立刻显示的转圈提示：先响应，再去跳系统页。"""
+
+    def __init__(self, text="正在跳转…", **kwargs):
+        super().__init__(**kwargs)
+        with self.canvas.before:
+            Color(0, 0, 0, 0.35)
+            self._bg = Rectangle(pos=self.pos, size=self.size)
+        self.bind(pos=self._redraw, size=self._redraw)
+
+        box = BoxLayout(orientation="vertical", spacing=dp(10),
+                        size_hint=(None, None), size=(dp(180), dp(100)))
+        box.pos_hint = {"center_x": 0.5, "center_y": 0.5}
+        spin = Widget(size_hint=(None, None), size=(dp(38), dp(38)))
+        spin.pos_hint = {"center_x": 0.5, "center_y": 0.5}
+        with spin.canvas:
+            Color(*ACCENT)
+            self._arc = Ellipse(size=(dp(38), dp(38)), angle=0)
+        anim = Animation(angle=360, duration=0.9)
+        anim.repeat = True
+        anim.start(self._arc)
+        box.add_widget(spin)
+        box.add_widget(Label(text=text, color=(1, 1, 1, 1), font_size=dp(13)))
+        self.add_widget(box)
+
+    def _redraw(self, *args):
+        self._bg.pos = self.pos
+        self._bg.size = self.size
+
 # ---------- 主页 ----------
 class HomeScreen(BoxLayout):
     def __init__(self, **kwargs):
@@ -297,7 +329,8 @@ class HomeScreen(BoxLayout):
                            padding=[dp(20), dp(16), dp(20), 0], spacing=dp(2))
         header.add_widget(left_label("桌面管家", 24, TEXT, bold=True))
         code_ver = os.environ.get("DESKTOP_KEEPER_CODE", "本地")
-        header.add_widget(left_label(f"已扫描 {len(self.apps)} 个应用 · 代码 {code_ver}", 12, SUB))
+        icon_count = scanner.LAST_SCAN_DEBUG.get("icon_count", "?")
+        header.add_widget(left_label(f"已扫描 {len(self.apps)} 个应用 · 图标 {icon_count} · 代码 {code_ver}", 12, SUB))
         self.add_widget(header)
 
         tabs = BoxLayout(size_hint_y=None, height=dp(42), padding=[dp(20), 0, dp(20), 0], spacing=dp(6))
@@ -345,7 +378,7 @@ class HomeScreen(BoxLayout):
 
         # 一行小标签：三种整理方式 + 一键整理
         bar = BoxLayout(size_hint_y=None, height=dp(36), spacing=dp(4))
-        for name, mode in (("类型", "type"), ("频率", "usage"), ("自定义分组", "group")):
+        for name, mode in (("按类型", "type"), ("按频率", "usage"), ("自定义分组", "group")):
             b = TabButton(name, active=(self.desktop_mode == mode), size=dp(12))
             b.bind(on_release=lambda *a, m=mode: self._set_desktop_mode(m))
             bar.add_widget(b)
@@ -355,6 +388,11 @@ class HomeScreen(BoxLayout):
         organize.bind(on_release=lambda *a: self._one_key_organize())
         bar.add_widget(organize)
         box.add_widget(bar)
+
+        if len(self.apps) > 3 and scanner.LAST_SCAN_DEBUG.get("icon_count", 0) == 0:
+            box.add_widget(wrap_label(
+                "系统图标读取失败（截图发 AI）：%s" % scanner.LAST_SCAN_DEBUG.get("icon_errors", []),
+                12, RED))
 
         if self.desktop_mode == "usage" and not scanner.USAGE_STATS:
             tip = BoxLayout(orientation="vertical", size_hint_y=None, height=dp(90), spacing=dp(4))
@@ -369,11 +407,29 @@ class HomeScreen(BoxLayout):
         if self.desktop_mode == "type":
             sections = cleanup.group_by_category(self.apps)
         elif self.desktop_mode == "usage":
-            def last_key(app):
+            # 按“多久没用”分档，名字取得口语一点
+            def days_of(app):
                 u = scanner.USAGE_STATS.get(app["package"])
-                return u.get("last_used", 0) if u else 0
-            ordered = sorted(self.apps, key=last_key, reverse=True)
-            sections = [("按使用频率", ordered)] if ordered else []
+                if not u or not u.get("last_used"):
+                    return None
+                return int((time.time() * 1000 - u["last_used"]) / 86400000)
+
+            unknown_label = "长期闲置 / 未统计" if not scanner.USAGE_STATS else "长期闲置"
+            buckets = [("天天在用", 0, 1), ("三天内用过", 1, 3),
+                       ("一周内用过", 3, 7), ("一月内用过", 7, 30),
+                       (unknown_label, 30, None)]
+            for label, lo, hi in buckets:
+                picked = []
+                for a in self.apps:
+                    d = days_of(a)
+                    if d is None:
+                        if hi is None:
+                            picked.append(a)
+                    elif d >= lo and (hi is None or d < hi):
+                        picked.append(a)
+                picked.sort(key=lambda a: a["name"])
+                if picked:
+                    sections.append((label, picked))
         else:
             names = list(self.groups_data["groups"]) + ["未分组"]
             for gname in names:
@@ -485,23 +541,40 @@ class HomeScreen(BoxLayout):
         Popup(title="电脑预览", content=Label(text=text, color=TEXT),
               size_hint=(0.82, 0.28)).open()
 
+    def _jump(self, fn, package, text, preview_text):
+        if not self._is_android():
+            self._popup(preview_text)
+            return
+        # 先立刻显示转圈，再跳系统页；图标/数据加载都放在后面，不让界面看起来卡住
+        overlay = BusyOverlay(text)
+        Window.add_widget(overlay)
+
+        def do(dt):
+            try:
+                fn(package)
+            except Exception:
+                save_crash(traceback.format_exc())
+
+            def remove(dt2):
+                if overlay in Window.children:
+                    Window.remove_widget(overlay)
+
+            Clock.schedule_once(remove, 0.5)
+
+        Clock.schedule_once(do, 0.05)
+
     def _open_app(self, app):
-        if self._is_android():
-            open_app_on_android(app["package"])
-        else:
-            self._popup(f"手机上点「{app['name']}」会直接打开这个 App")
+        self._jump(open_app_on_android, app["package"],
+                   "正在打开「%s」…" % app["name"],
+                   "手机上点「%s」会直接打开这个 App" % app["name"])
 
     def _settings_pkg(self, package):
-        if self._is_android():
-            app_settings_on_android(package)
-        else:
-            self._popup("手机上会跳到这个应用在系统里的详情页")
+        self._jump(app_settings_on_android, package,
+                   "正在打开系统设置…", "手机上会跳到这个应用在系统里的详情页")
 
     def _uninstall_pkg(self, package):
-        if self._is_android():
-            uninstall_on_android(package)
-        else:
-            self._popup("手机上会跳到系统的卸载确认页")
+        self._jump(uninstall_on_android, package,
+                   "正在打开卸载确认…", "手机上会跳到系统的卸载确认页")
 
     def _go_settings(self, app):
         self._settings_pkg(app["package"])
@@ -573,10 +646,18 @@ class HomeScreen(BoxLayout):
                 lines.append("【自定义：%s】%s" % (gname, "、".join(a["name"] for a in picked)))
         text = "\n".join(lines)
 
-        content = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(8))
-        popup = Popup(title="一键整理清单", content=content, size_hint=(0.9, 0.78))
+        content = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(10))
+        with content.canvas.before:
+            Color(*CARD)
+            self._organize_bg = Rectangle(pos=content.pos, size=content.size)
+        content.bind(pos=lambda w, v: setattr(self._organize_bg, "pos", v),
+                     size=lambda w, v: setattr(self._organize_bg, "size", v))
+        popup = Popup(title="一键整理清单", content=content, size_hint=(0.9, 0.82))
+        intro = ("这是给你照着整理手机桌面的清单，不会自动改动系统桌面。\n"
+                 "安卓不允许第三方 App 直接移动桌面图标：请在桌面上建文件夹，把下面同一行的应用拖进去。")
+        content.add_widget(wrap_label(intro, 13, SUB))
         sv = ScrollView()
-        sv.add_widget(wrap_label(text, 13, TEXT))
+        sv.add_widget(wrap_label(text, 14, TEXT))
         content.add_widget(sv)
         b = Button(text="复制清单到剪贴板", font_size=dp(14), size_hint_y=None, height=dp(44))
 
