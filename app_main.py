@@ -198,13 +198,21 @@ class AppTile(ButtonBehavior, FloatLayout):
     """
     _icon_seq = 0  # 全局序号，用来错峰加载图标
 
-    def __init__(self, app, on_open=None, on_long=None, **kwargs):
+    def __init__(self, app, on_open=None, on_long=None, multi=False, selected=False, on_toggle=None, **kwargs):
         super().__init__(size_hint=(None, None), size=(dp(74), dp(88)), **kwargs)
         self.app = app
         self._on_open = on_open
         self._on_long = on_long
         self._long_fired = False
         self._long_event = None
+        self.multi = multi
+        self.selected = selected
+        self._on_toggle = on_toggle
+        self._check = None
+        # 多选取中时的淡蓝底框，默认透明
+        with self.canvas.before:
+            self._sel_color = Color(1, 1, 1, 0)
+            self._sel_rect = RoundedRectangle(radius=[dp(10)])
         color = CATEGORY_COLORS.get(app["category"], CATEGORY_COLORS["其他"])
         # 先放首字头像占位（画个圆+字，很快），界面先把位置占住
         self.avatar = Avatar(app["name"][:1], color, size=dp(46))
@@ -216,6 +224,8 @@ class AppTile(ButtonBehavior, FloatLayout):
         self.bind(pos=self._layout, size=self._layout)
         self.bind(on_press=self._press, on_release=self._release)
         self._layout()
+        if selected:
+            self.set_selected(True)
         # 图标错峰延后加载：每批隔 0.02 秒，30 个一轮，避免 166 个图标同一帧解码卡顿
         icon = app.get("icon_path")
         if icon and os.path.isfile(icon):
@@ -243,6 +253,25 @@ class AppTile(ButtonBehavior, FloatLayout):
         self.name.size = (self.width, dp(18))
         self.name.pos = (self.x, self.y + dp(2))
         self.name.text_size = (self.width, dp(18))
+        self._sel_rect.pos = (self.x + dp(2), self.y + dp(2))
+        self._sel_rect.size = (self.width - dp(4), self.height - dp(4))
+        if self._check is not None:
+            self._check.pos = (self.x + self.width - dp(24), self.y + self.height - dp(24))
+            self._check.size = (dp(20), dp(20))
+            self._check.text_size = (dp(20), dp(20))
+
+    def set_selected(self, value):
+        """多选时切换选中状态，只改自己，不重建整页。"""
+        self.selected = bool(value)
+        self._sel_color.rgba = (*ACCENT[:3], 0.22) if self.selected else (1, 1, 1, 0)
+        if self.selected and self._check is None:
+            self._check = Label(text="✓", color=(1, 1, 1, 1), bold=True,
+                                font_size=dp(14), size_hint=(None, None), size=(dp(20), dp(20)))
+            self.add_widget(self._check)
+            self._layout()
+        elif not self.selected and self._check is not None:
+            self.remove_widget(self._check)
+            self._check = None
 
     def _press(self, *args):
         self._long_fired = False
@@ -252,7 +281,11 @@ class AppTile(ButtonBehavior, FloatLayout):
         if self._long_event:
             self._long_event.cancel()
             self._long_event = None
-        if not self._long_fired and self._on_open:
+        if self._long_fired:
+            return
+        if self.multi and self._on_toggle:
+            self._on_toggle(self.app)      # 多选模式：点一下 = 选中/取消
+        elif self._on_open:
             self._on_open(self.app)
 
     def _long(self, *args):
@@ -358,6 +391,11 @@ class HomeScreen(BoxLayout):
         self.groups_data = groups.load()
         self.desktop_mode = "type"     # type / usage / group
         self.clean_mode = "name"       # name / size / usage
+        self.group_subtab = "ungrouped"  # ungrouped / grouped（自定义分组内只有这两个）
+        self.multi_select = False
+        self.selected_packages = set()
+        self._visible_tiles = []
+        self.diag_log = []
         self.search_text = ""
         self.current_tab = "desktop"
         self._pages = {}
@@ -380,13 +418,34 @@ class HomeScreen(BoxLayout):
 
         self.content = BoxLayout()
         self.add_widget(self.content)
+
+        # 多选时底部固定操作栏（平时高度 0，不占地方）
+        self.multi_bar = BoxLayout(orientation="horizontal", size_hint_y=None, height=0,
+                                   padding=[dp(12), dp(6), dp(12), dp(6)], spacing=dp(8))
+        self.multi_count_label = Label(text="", color=TEXT, font_size=dp(13),
+                                       size_hint_x=None, width=dp(84))
+        join_btn = Button(text="加入文件夹", font_size=dp(12), color=(1, 1, 1, 1),
+                          background_normal="", background_down="", background_color=ACCENT)
+        join_btn.bind(on_release=lambda *a: self._batch_join())
+        cancel_btn = Button(text="取消", font_size=dp(12), color=TEXT,
+                            background_normal="", background_down="", background_color=(0.90, 0.92, 0.95, 1))
+        cancel_btn.bind(on_release=lambda *a: self._exit_multi())
+        self.multi_bar.add_widget(self.multi_count_label)
+        self.multi_bar.add_widget(join_btn)
+        self.multi_bar.add_widget(cancel_btn)
+        self.add_widget(self.multi_bar)
+
         self.switch("desktop")
 
     # 切换只显示已建好的页面，不再每次重建（解决卡顿）
     def _page_key(self, tab):
-        """每个 tab+模式 一个缓存 key，切换时命中缓存直接显示，不重建。"""
-        mode = self.desktop_mode if tab == "desktop" else self.clean_mode
-        return "%s:%s" % (tab, mode)
+        """每个 tab+模式 一个缓存 key，切换时命中缓存直接显示，不重建。
+        自定义分组还要再分子标签，所以 key 里带上未分组/已分组。"""
+        if tab == "desktop":
+            if self.desktop_mode == "group":
+                return "desktop:group:%s" % self.group_subtab
+            return "desktop:%s" % self.desktop_mode
+        return "cleanup:%s" % self.clean_mode
 
     def switch(self, tab):
         self.current_tab = tab
@@ -437,6 +496,7 @@ class HomeScreen(BoxLayout):
 
     # ----- 清爽桌面 -----
     def _desktop_page(self):
+        self._visible_tiles = []
         scroll = ScrollView(do_scroll_x=False)
         box = BoxLayout(orientation="vertical", padding=[dp(16), dp(8), dp(16), dp(24)],
                         spacing=dp(10), size_hint_y=None)
@@ -451,7 +511,7 @@ class HomeScreen(BoxLayout):
             )
             box.add_widget(wrap_label(info, 12, RED))
 
-        # 一行小标签：三种整理方式 + 一键整理
+        # 一行小标签：三种整理方式。一键整理先停用，代码保留在文件末尾注释
         bar = BoxLayout(size_hint_y=None, height=dp(36), spacing=dp(4))
         self._mode_buttons = {}
         for name, mode in (("按类型", "type"), ("按频率", "usage"), ("自定义分组", "group")):
@@ -459,11 +519,19 @@ class HomeScreen(BoxLayout):
             b.bind(on_release=lambda *a, m=mode: self._set_desktop_mode(m))
             self._mode_buttons[mode] = b
             bar.add_widget(b)
-        organize = Button(text="一键整理", font_size=dp(12), color=(1, 1, 1, 1),
-                          background_normal="", background_down="", background_color=ACCENT,
-                          size_hint=(None, None), size=(dp(76), dp(32)))
-        organize.bind(on_release=lambda *a: self._one_key_organize())
-        bar.add_widget(organize)
+        # 【一键整理先停用】原按钮代码：
+        # organize = Button(text="一键整理", font_size=dp(12), color=(1, 1, 1, 1),
+        #                   background_normal="", background_down="", background_color=ACCENT,
+        #                   size_hint=(None, None), size=(dp(76), dp(32)))
+        # organize.bind(on_release=lambda *a: self._one_key_organize())
+        # bar.add_widget(organize)
+        if self.desktop_mode == "group":
+            multi_btn = Button(text=("退出多选" if self.multi_select else "多选"),
+                               font_size=dp(12), color=(1, 1, 1, 1),
+                               background_normal="", background_down="", background_color=ACCENT,
+                               size_hint=(None, None), size=(dp(64), dp(32)))
+            multi_btn.bind(on_release=lambda *a: self._toggle_multi())
+            bar.add_widget(multi_btn)
         box.add_widget(bar)
 
         if len(self.apps) > 3 and scanner.LAST_SCAN_DEBUG.get("icon_count", 0) == 0:
@@ -481,9 +549,35 @@ class HomeScreen(BoxLayout):
             box.add_widget(tip)
 
         sections = []
-        if self.desktop_mode == "type":
+        if self.desktop_mode == "group":
+            # 自定义分组里只有两个子标签：未分组 / 已分组。文件夹不是标签，是已分组页里的标题。
+            subbar = BoxLayout(size_hint_y=None, height=dp(34), spacing=dp(4))
+            self._group_sub_buttons = {}
+            for name, view in (("未分组", "ungrouped"), ("已分组", "grouped")):
+                b = TabButton(name, active=(self.group_subtab == view), size=dp(12))
+                b.bind(on_release=lambda *a, v=view: self._set_group_subtab(v))
+                self._group_sub_buttons[view] = b
+                subbar.add_widget(b)
+            if self.group_subtab == "grouped":
+                manage = Button(text="文件夹管理", font_size=dp(12), color=(1, 1, 1, 1),
+                                background_normal="", background_down="", background_color=ACCENT,
+                                size_hint=(None, None), size=(dp(84), dp(30)))
+                manage.bind(on_release=lambda *a: self._manage_folders())
+                subbar.add_widget(manage)
+            box.add_widget(subbar)
+
+            if self.group_subtab == "ungrouped":
+                items = [a for a in self.apps if not groups.group_of(self.groups_data, a["package"])]
+                sections = [("未分组", items)]
+            else:
+                for gname in self.groups_data["groups"]:
+                    items = [a for a in self.apps
+                             if groups.group_of(self.groups_data, a["package"]) == gname]
+                    if items:
+                        sections.append((gname, items))
+        elif self.desktop_mode == "type":
             sections = cleanup.group_by_category(self.apps)
-        elif self.desktop_mode == "usage":
+        else:
             # 按“多久没用”分档，名字取得口语一点
             def days_of(app):
                 u = scanner.USAGE_STATS.get(app["package"])
@@ -507,23 +601,26 @@ class HomeScreen(BoxLayout):
                 picked.sort(key=lambda a: a["name"])
                 if picked:
                     sections.append((label, picked))
-        else:
-            names = list(self.groups_data["groups"]) + ["未分组"]
-            for gname in names:
-                items = [a for a in self.apps if groups.group_of(self.groups_data, a["package"]) == gname]
-                if gname == "未分组":
-                    items = [a for a in self.apps if not groups.group_of(self.groups_data, a["package"])]
-                if items:
-                    sections.append((gname, items))
 
         for title, items in sections:
             box.add_widget(left_label(f"{title}  ·  {len(items)} 个", 13, SUB, bold=True))
             card = RoundCard(orientation="vertical", padding=[dp(10), dp(12), dp(10), dp(12)],
                              size_hint_y=None)
+            if not items:
+                hint = ("所有 App 都已分组，这里空了" if title == "未分组"
+                        else "这个文件夹还是空的：去「文件夹管理」建文件夹，或选 App 加入")
+                card.add_widget(wrap_label(hint, 12, SUB))
             grid = GridLayout(cols=4, spacing=[dp(4), dp(10)], size_hint_y=None)
             grid.bind(minimum_height=grid.setter("height"))
             for app in items:
-                grid.add_widget(AppTile(app, on_open=self._open_app, on_long=self._long_menu))
+                tile = AppTile(app,
+                               on_open=self._open_app,
+                               on_long=self._long_menu,
+                               multi=self.multi_select,
+                               selected=(app["package"] in self.selected_packages),
+                               on_toggle=self._toggle_app_selected)
+                self._visible_tiles.append(tile)
+                grid.add_widget(tile)
             card.add_widget(grid)
             card.bind(minimum_height=card.setter("height"))
             box.add_widget(card)
@@ -536,6 +633,180 @@ class HomeScreen(BoxLayout):
             return
         self.desktop_mode = mode
         self._show_mode("desktop", "_mode_buttons")
+
+    # ----- 自定义分组：子标签 / 文件夹管理 / 多选 -----
+    def _set_group_subtab(self, view):
+        if view == self.group_subtab:
+            return
+        self.group_subtab = view
+        self._show_mode("desktop", "_group_sub_buttons")
+
+    def _update_multi_bar(self):
+        self.multi_count_label.text = "已选 %d 个" % len(self.selected_packages)
+        self.multi_bar.height = dp(56) if self.multi_select else 0
+
+    def _toggle_multi(self):
+        if self.multi_select:
+            self._exit_multi()
+        else:
+            self._enter_multi()
+
+    def _enter_multi(self):
+        if self.desktop_mode != "group":
+            return
+        self.multi_select = True
+        self._update_multi_bar()
+        self._invalidate()
+
+    def _exit_multi(self):
+        self.multi_select = False
+        self.selected_packages.clear()
+        self._update_multi_bar()
+        self._invalidate()
+
+    def _toggle_app_selected(self, app):
+        pkg = app["package"]
+        if pkg in self.selected_packages:
+            self.selected_packages.discard(pkg)
+        else:
+            self.selected_packages.add(pkg)
+        selected = pkg in self.selected_packages
+        self._update_multi_bar()
+        # 只改看得见的格子，不重建整页；切换子标签的已选状态由 selected_packages 记住
+        for tile in self._visible_tiles:
+            if tile.app["package"] == pkg:
+                tile.set_selected(selected)
+
+    def _batch_join(self):
+        if not self.selected_packages:
+            self._popup("先点几个 App 选中，再点「加入文件夹」")
+            return
+        self._move_apps_dialog(list(self.selected_packages), after=self._exit_multi)
+
+    def _move_apps_dialog(self, packages, after=None):
+        """把一批 App 移到一个文件夹；直接覆盖旧归属（一个 App 只在一个文件夹）。"""
+        folders = list(self.groups_data["groups"])
+        content = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(10))
+        popup = Popup(title="加入哪个文件夹", content=content, size_hint=(0.78, 0.62))
+
+        def choose(gname):
+            groups.move_apps(self.groups_data, packages, gname)
+            popup.dismiss()
+            if after:
+                after()
+            else:
+                self._invalidate()
+                self._popup("已把 %d 个 App 移到「%s」" % (len(packages), gname))
+
+        if not folders:
+            content.add_widget(wrap_label("还没有文件夹，先去「文件夹管理」新建一个吧。", 13, SUB))
+        for gname in folders:
+            b = Button(text=gname, font_size=dp(14), size_hint_y=None, height=dp(40))
+            b.bind(on_release=lambda *a, g=gname: choose(g))
+            content.add_widget(b)
+        b = Button(text="新建文件夹…", font_size=dp(14), size_hint_y=None, height=dp(40))
+        b.bind(on_release=lambda *a: (popup.dismiss(), self._new_folder_for(packages, after)))
+        content.add_widget(b)
+        b = Button(text="取消", font_size=dp(14), size_hint_y=None, height=dp(38))
+        b.bind(on_release=lambda *a: popup.dismiss())
+        content.add_widget(b)
+        popup.open()
+
+    def _new_folder_for(self, packages, after=None):
+        ti = TextInput(hint_text="输入文件夹名称，比如「出差用」", font_size=dp(14),
+                       size_hint_y=None, height=dp(44))
+        content = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(10))
+        content.add_widget(ti)
+        popup = Popup(title="新建文件夹", content=content, size_hint=(0.8, 0.34))
+
+        def confirm(*a):
+            name = groups.add_group(self.groups_data, ti.text)
+            popup.dismiss()
+            if name:
+                groups.move_apps(self.groups_data, packages, name)
+                if after:
+                    after()
+                else:
+                    self._invalidate()
+                    self._popup("已新建「%s」并放入 %d 个 App" % (name, len(packages)))
+
+        b = Button(text="创建并放入", font_size=dp(14), size_hint_y=None, height=dp(42))
+        b.bind(on_release=confirm)
+        content.add_widget(b)
+        popup.open()
+
+    def _manage_folders(self):
+        content = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(10))
+        popup = Popup(title="文件夹管理", content=content, size_hint=(0.82, 0.72))
+
+        for gname in list(self.groups_data["groups"]):
+            row = BoxLayout(orientation="horizontal", size_hint_y=None, height=dp(40), spacing=dp(6))
+            row.add_widget(Label(text=gname, color=TEXT, font_size=dp(13), halign="left"))
+            rb = Button(text="重命名", font_size=dp(11), size_hint=(None, None), size=(dp(64), dp(34)))
+            rb.bind(on_release=lambda *a, g=gname: (popup.dismiss(), self._rename_folder(g)))
+            db = Button(text="删除", font_size=dp(11), size_hint=(None, None), size=(dp(52), dp(34)),
+                        background_color=RED, color=(1, 1, 1, 1))
+            db.bind(on_release=lambda *a, g=gname: (popup.dismiss(), self._delete_folder(g)))
+            row.add_widget(rb)
+            row.add_widget(db)
+            content.add_widget(row)
+
+        ti = TextInput(hint_text="新文件夹名称", font_size=dp(14), size_hint_y=None, height=dp(42))
+        content.add_widget(ti)
+
+        def add_folder(*a):
+            name = groups.add_group(self.groups_data, ti.text)
+            popup.dismiss()
+            self._invalidate()
+            if name:
+                self._manage_folders()
+
+        add = Button(text="新建文件夹", font_size=dp(14), size_hint_y=None, height=dp(42))
+        add.bind(on_release=add_folder)
+        content.add_widget(add)
+        close = Button(text="关闭", font_size=dp(14), size_hint_y=None, height=dp(40))
+        close.bind(on_release=lambda *a: popup.dismiss())
+        content.add_widget(close)
+        popup.open()
+
+    def _rename_folder(self, old):
+        ti = TextInput(text=old, font_size=dp(14), size_hint_y=None, height=dp(44))
+        content = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(10))
+        content.add_widget(ti)
+        popup = Popup(title="重命名文件夹", content=content, size_hint=(0.8, 0.34))
+
+        def confirm(*a):
+            new = groups.rename_group(self.groups_data, old, ti.text)
+            popup.dismiss()
+            self._invalidate()
+            if not new:
+                self._popup("改名失败：名字空了，或者已经有同名文件夹")
+            self._manage_folders()
+
+        b = Button(text="确定", font_size=dp(14), size_hint_y=None, height=dp(42))
+        b.bind(on_release=confirm)
+        content.add_widget(b)
+        popup.open()
+
+    def _delete_folder(self, name):
+        content = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(10))
+        content.add_widget(wrap_label(
+            "确定删除「%s」吗？里面的 App 会回到「未分组」，不会卸载。" % name, 13, TEXT))
+        popup = Popup(title="删除文件夹", content=content, size_hint=(0.8, 0.32))
+
+        def confirm(*a):
+            groups.remove_group(self.groups_data, name)
+            popup.dismiss()
+            self._invalidate()
+            self._manage_folders()
+
+        yes = Button(text="确定删除", font_size=dp(14), size_hint_y=None, height=dp(42))
+        yes.bind(on_release=confirm)
+        content.add_widget(yes)
+        no = Button(text="取消", font_size=dp(14), size_hint_y=None, height=dp(40))
+        no.bind(on_release=lambda *a: popup.dismiss())
+        content.add_widget(no)
+        popup.open()
 
     # ----- 清理建议 -----
     def _cleanup_page(self):
@@ -558,6 +829,11 @@ class HomeScreen(BoxLayout):
             b.bind(on_release=lambda *a, m=mode: self._set_clean_mode(m))
             self._clean_buttons[mode] = b
             bar.add_widget(b)
+        diag = Button(text="诊断", font_size=dp(12), color=TEXT,
+                      background_normal="", background_down="", background_color=(0.90, 0.92, 0.95, 1),
+                      size_hint=(None, None), size=(dp(50), dp(32)))
+        diag.bind(on_release=lambda *a: self._show_diag())
+        bar.add_widget(diag)
         refresh = Button(text="刷新数据", font_size=dp(12), color=(1, 1, 1, 1),
                          background_normal="", background_down="", background_color=ACCENT,
                          size_hint=(None, None), size=(dp(76), dp(32)))
@@ -625,8 +901,16 @@ class HomeScreen(BoxLayout):
         Popup(title="电脑预览", content=Label(text=text, color=TEXT),
               size_hint=(0.82, 0.28)).open()
 
-    def _jump(self, fn, package, text, preview_text):
+    def _jump(self, fn, package, text, preview_text, diag=False):
+        rec = None
+        if diag:
+            rec = {"time": time.strftime("%H:%M:%S"), "pkg": package,
+                   "called": False, "error": "", "overlay_removed": False}
+            self.diag_log.append(rec)
+            self.diag_log[:] = self.diag_log[-10:]   # 只留最近 10 条
         if not self._is_android():
+            if diag:
+                rec["error"] = "电脑预览：未调用系统卸载"
             self._popup(preview_text)
             return
         # 防重复：先把上一次没消失的转圈清掉，避免快速多点堆一堆
@@ -643,8 +927,12 @@ class HomeScreen(BoxLayout):
 
         def do(dt):
             try:
+                if rec is not None:
+                    rec["called"] = True
                 fn(package)
-            except Exception:
+            except Exception as e:
+                if rec is not None:
+                    rec["error"] = repr(e)
                 save_crash(traceback.format_exc())
 
             def remove(dt2):
@@ -653,8 +941,13 @@ class HomeScreen(BoxLayout):
                 if overlay is self._jump_overlay:
                     self._jump_overlay = None
                 self._jump_remove_evt = None
+                if rec is not None:
+                    rec["overlay_removed"] = True
 
             self._jump_remove_evt = Clock.schedule_once(remove, 0.5)
+            if rec is not None:
+                # 2 秒还没等到系统界面接管，就浮一条诊断卡，方便当场截图
+                Clock.schedule_once(lambda dt3: self._show_diag_card(rec), 2.0)
 
         Clock.schedule_once(do, 0.05)
 
@@ -669,7 +962,7 @@ class HomeScreen(BoxLayout):
 
     def _uninstall_pkg(self, package):
         self._jump(uninstall_on_android, package,
-                   "正在打开卸载确认…", "手机上会跳到系统的卸载确认页")
+                   "正在打开卸载确认…", "手机上会跳到系统的卸载确认页", diag=True)
 
     def _go_settings(self, app):
         self._settings_pkg(app["package"])
@@ -677,20 +970,85 @@ class HomeScreen(BoxLayout):
     def _go_uninstall(self, app):
         self._uninstall_pkg(app["package"])
 
+    # ----- 去卸载诊断 -----
+    def _show_diag(self):
+        if not self.diag_log:
+            text = "还没有「去卸载」记录。点几次去卸载后，这里会显示诊断。"
+        else:
+            lines = ["最近 %d 条去卸载诊断：" % len(self.diag_log), ""]
+            for r in self.diag_log:
+                lines.append("%s  %s" % (r["time"], r["pkg"]))
+                lines.append("  调用系统卸载=%s  报错=%s" %
+                             ("是" if r["called"] else "否", r["error"] or "无"))
+                lines.append("  加载提示已清=%s" % ("是" if r["overlay_removed"] else "否"))
+            text = "\n".join(lines)
+
+        content = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(10))
+        sv = ScrollView()
+        sv.add_widget(wrap_label(text, 12, TEXT))
+        content.add_widget(sv)
+        popup = Popup(title="诊断", content=content, size_hint=(0.88, 0.72))
+        b = Button(text="关闭", font_size=dp(14), size_hint_y=None, height=dp(42))
+        b.bind(on_release=lambda *a: popup.dismiss())
+        content.add_widget(b)
+        popup.open()
+
+    def _show_diag_card(self, rec):
+        """点去卸载 2 秒后浮出的小卡，方便手机当场截图。"""
+        layer = FloatLayout()
+        card = RoundCard(orientation="vertical", spacing=dp(4),
+                         padding=[dp(12), dp(10), dp(12), dp(10)],
+                         size_hint=(None, None), size=(dp(268), dp(112)))
+        card.pos_hint = {"center_x": 0.5, "top": 0.92}
+        summary = ("去卸载诊断 %s\n%s\n"
+                   "调用=%s  报错=%s\n加载提示已清=%s" %
+                   (rec["time"], rec["pkg"],
+                    "是" if rec["called"] else "否", rec["error"] or "无",
+                    "是" if rec["overlay_removed"] else "否"))
+        label = Label(text=summary, color=TEXT, font_size=dp(11),
+                      halign="left", valign="top")
+        label.bind(width=lambda w, v: setattr(w, "text_size", (v, None)))
+        card.add_widget(label)
+        layer.add_widget(card)
+        Window.add_widget(layer)
+
+        def remove(dt):
+            if layer in Window.children:
+                Window.remove_widget(layer)
+        Clock.schedule_once(remove, 4.0)
+
     # ----- 长按菜单 -----
     def _long_menu(self, app):
         content = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(10))
-        popup = Popup(title=app["name"], content=content, size_hint=(0.78, 0.56))
-        for label, action in (
-            ("打开应用", lambda: self._open_app(app)),
-            ("选分组", lambda: self._choose_group(app)),
-            ("去系统设置", lambda: self._settings_pkg(app["package"])),
-            ("去卸载", lambda: self._uninstall_pkg(app["package"])),
-        ):
+        popup = Popup(title=app["name"], content=content, size_hint=(0.78, 0.64))
+        items = [("打开应用", lambda: self._open_app(app))]
+
+        if self.desktop_mode == "group":
+            if self.multi_select:
+                items.append(("退出多选", lambda: self._exit_multi()))
+            else:
+                items.append(("进入多选", lambda: self._enter_multi()))
+            if self.group_subtab == "grouped":
+                items.append(("移到其他文件夹", lambda: self._move_apps_dialog([app["package"]])))
+                items.append(("移出分组（回未分组）", lambda: self._remove_one_from_group(app)))
+            else:
+                items.append(("加入文件夹", lambda: self._move_apps_dialog([app["package"]])))
+        else:
+            items.append(("选分组", lambda: self._move_apps_dialog([app["package"]])))
+
+        items.append(("去系统设置", lambda: self._settings_pkg(app["package"])))
+        items.append(("去卸载", lambda: self._uninstall_pkg(app["package"])))
+
+        for label, action in items:
             b = Button(text=label, font_size=dp(14), size_hint_y=None, height=dp(42))
             b.bind(on_release=lambda *a, f=action: (popup.dismiss(), f()))
             content.add_widget(b)
         popup.open()
+
+    def _remove_one_from_group(self, app):
+        groups.move_apps(self.groups_data, [app["package"]], None)
+        self._invalidate()
+        self._popup("已把「%s」移回未分组" % app["name"])
 
     def _choose_group(self, app):
         content = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(10))
@@ -730,42 +1088,42 @@ class HomeScreen(BoxLayout):
         content.add_widget(b)
         popup.open()
 
-    # ----- 一键整理 -----
-    def _one_key_organize(self):
-        lines = ["桌面管家 · 整理清单", "（照着这份清单，在手机桌面上手动把应用拖进对应文件夹）", ""]
-        for title, items in cleanup.group_by_category(self.apps):
-            lines.append("【%s】%s" % (title, "、".join(a["name"] for a in items)))
-        for gname in self.groups_data["groups"]:
-            picked = [a for a in self.apps if groups.group_of(self.groups_data, a["package"]) == gname]
-            if picked:
-                lines.append("【自定义：%s】%s" % (gname, "、".join(a["name"] for a in picked)))
-        text = "\n".join(lines)
-
-        content = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(10))
-        with content.canvas.before:
-            Color(*CARD)
-            self._organize_bg = Rectangle(pos=content.pos, size=content.size)
-        content.bind(pos=lambda w, v: setattr(self._organize_bg, "pos", v),
-                     size=lambda w, v: setattr(self._organize_bg, "size", v))
-        popup = Popup(title="一键整理清单", content=content, size_hint=(0.9, 0.82))
-        intro = ("这是给你照着整理手机桌面的清单，不会自动改动系统桌面。\n"
-                 "安卓不允许第三方 App 直接移动桌面图标：请在桌面上建文件夹，把下面同一行的应用拖进去。")
-        content.add_widget(wrap_label(intro, 13, SUB))
-        sv = ScrollView()
-        sv.add_widget(wrap_label(text, 14, TEXT))
-        content.add_widget(sv)
-        b = Button(text="复制清单到剪贴板", font_size=dp(14), size_hint_y=None, height=dp(44))
-
-        def do_copy(*a):
-            try:
-                Clipboard.copy(text)
-                b.text = "已复制，去微信/备忘录粘贴吧"
-            except Exception:
-                b.text = "复制失败，可直接截图清单"
-
-        b.bind(on_release=do_copy)
-        content.add_widget(b)
-        popup.open()
+    # ----- 一键整理（先停用，代码保留注释，确认要恢复时去掉注释） -----
+    # def _one_key_organize(self):
+    #     lines = ["桌面管家 · 整理清单", "（照着这份清单，在手机桌面上手动把应用拖进对应文件夹）", ""]
+    #     for title, items in cleanup.group_by_category(self.apps):
+    #         lines.append("【%s】%s" % (title, "、".join(a["name"] for a in items)))
+    #     for gname in self.groups_data["groups"]:
+    #         picked = [a for a in self.apps if groups.group_of(self.groups_data, a["package"]) == gname]
+    #         if picked:
+    #             lines.append("【自定义：%s】%s" % (gname, "、".join(a["name"] for a in picked)))
+    #     text = "\n".join(lines)
+    #
+    #     content = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(10))
+    #     with content.canvas.before:
+    #         Color(*CARD)
+    #         self._organize_bg = Rectangle(pos=content.pos, size=content.size)
+    #     content.bind(pos=lambda w, v: setattr(self._organize_bg, "pos", v),
+    #                  size=lambda w, v: setattr(self._organize_bg, "size", v))
+    #     popup = Popup(title="一键整理清单", content=content, size_hint=(0.9, 0.82))
+    #     intro = ("这是给你照着整理手机桌面的清单，不会自动改动系统桌面。\n"
+    #              "安卓不允许第三方 App 直接移动桌面图标：请在桌面上建文件夹，把下面同一行的应用拖进去。")
+    #     content.add_widget(wrap_label(intro, 13, SUB))
+    #     sv = ScrollView()
+    #     sv.add_widget(wrap_label(text, 14, TEXT))
+    #     content.add_widget(sv)
+    #     b = Button(text="复制清单到剪贴板", font_size=dp(14), size_hint_y=None, height=dp(44))
+    #
+    #     def do_copy(*a):
+    #         try:
+    #             Clipboard.copy(text)
+    #             b.text = "已复制，去微信/备忘录粘贴吧"
+    #         except Exception:
+    #             b.text = "复制失败，可直接截图清单"
+    #
+    #     b.bind(on_release=do_copy)
+    #     content.add_widget(b)
+    #     popup.open()
 
 
 class DesktopKeeperApp(App):

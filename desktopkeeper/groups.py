@@ -61,3 +61,33 @@ def remove_group(data, name):
         if g == name:
             data["app_groups"].pop(package, None)
     save(data)
+
+
+def rename_group(data, old, new):
+    """重命名文件夹，并同步修改里面 App 的归属。"""
+    new = (new or "").strip()
+    if not new or old not in data["groups"]:
+        return None
+    if new == old:
+        return new
+    if new in data["groups"]:
+        return None  # 名字重复，不改
+    groups = data["groups"]
+    groups[groups.index(old)] = new
+    for package, g in list(data.get("app_groups", {}).items()):
+        if g == old:
+            data["app_groups"][package] = new
+    save(data)
+    return new
+
+
+def move_apps(data, packages, group):
+    """批量把 App 移到一个文件夹；group 为空表示移回未分组。
+    一个 App 只属于一个文件夹，所以这里直接覆盖旧归属。"""
+    mapping = data.setdefault("app_groups", {})
+    for package in packages:
+        if group:
+            mapping[package] = group
+        else:
+            mapping.pop(package, None)
+    save(data)
