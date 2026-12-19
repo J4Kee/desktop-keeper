@@ -314,19 +314,20 @@ class BusyOverlay(FloatLayout):
         self.bind(pos=self._redraw, size=self._redraw)
 
         box = BoxLayout(orientation="vertical", spacing=dp(10),
-                        size_hint=(None, None), size=(dp(180), dp(100)))
+                        size_hint=(None, None), size=(dp(180), dp(110)))
         box.pos_hint = {"center_x": 0.5, "center_y": 0.5}
-        spin = Widget(size_hint=(None, None), size=(dp(38), dp(38)))
-        spin.pos_hint = {"center_x": 0.5, "center_y": 0.5}
-        with spin.canvas:
-            Color(*ACCENT)
-            self._arc = Ellipse(size=(dp(38), dp(38)), angle=0)
-        anim = Animation(angle=360, duration=0.9)
-        anim.repeat = True
-        anim.start(self._arc)
-        box.add_widget(spin)
+        # 文字转圈：循环切换 ◐◓◑◒，不依赖任何图形 API，Kivy 各版本都支持
+        self._spin_label = Label(text="◐", color=ACCENT, font_size=dp(40))
+        box.add_widget(self._spin_label)
         box.add_widget(Label(text=text, color=(1, 1, 1, 1), font_size=dp(13)))
         self.add_widget(box)
+        self._spin_step = 0
+        Clock.schedule_interval(self._spin_tick, 0.12)
+
+    def _spin_tick(self, dt):
+        frames = ("◐", "◓", "◑", "◒")
+        self._spin_step = (self._spin_step + 1) % len(frames)
+        self._spin_label.text = frames[self._spin_step]
 
     def _redraw(self, *args):
         self._bg.pos = self.pos
@@ -344,7 +345,6 @@ class HomeScreen(BoxLayout):
         self.current_tab = "desktop"
         self._pages = {}
         self._search_event = None
-        self._busy = None
 
         header = BoxLayout(orientation="vertical", size_hint_y=None, height=dp(78),
                            padding=[dp(20), dp(16), dp(20), 0], spacing=dp(2))
@@ -399,16 +399,17 @@ class HomeScreen(BoxLayout):
 
         # 一行小标签：三种整理方式 + 一键整理
         bar = BoxLayout(size_hint_y=None, height=dp(36), spacing=dp(4))
+        self._mode_buttons = {}
         for name, mode in (("按类型", "type"), ("按频率", "usage"), ("自定义分组", "group")):
             b = TabButton(name, active=(self.desktop_mode == mode), size=dp(12))
             b.bind(on_release=lambda *a, m=mode: self._set_desktop_mode(m))
+            self._mode_buttons[mode] = b
             bar.add_widget(b)
         organize = Button(text="一键整理", font_size=dp(12), color=(1, 1, 1, 1),
                           background_normal="", background_down="", background_color=ACCENT,
                           size_hint=(None, None), size=(dp(76), dp(32)))
         organize.bind(on_release=lambda *a: self._one_key_organize())
         bar.add_widget(organize)
-        self._mode_bar = bar  # 保存引用，切换时立即更新高亮
         box.add_widget(bar)
 
         if len(self.apps) > 3 and scanner.LAST_SCAN_DEBUG.get("icon_count", 0) == 0:
@@ -480,24 +481,22 @@ class HomeScreen(BoxLayout):
         if mode == self.desktop_mode:
             return
         self.desktop_mode = mode
-        # 1) 立刻把三个小标签的高亮切过去，点击瞬间就有反馈
-        bar = self._mode_bar
-        for i, b in enumerate(bar.children):
-            # children 是倒序：group / usage / type
-            m = ("type", "usage", "group")[i]
+        # 1) 立刻把三个小标签的高亮切过去，点击瞬间就有反馈（按模式取按钮，不靠顺序）
+        for m, b in getattr(self, "_mode_buttons", {}).items():
             b.color = ACCENT if m == mode else SUB
-        self.content.clear_widgets()
-        # 2) 立刻显示转圈，告诉用户"正在切换"
-        self._busy = BusyOverlay("正在切换…")
-        self.add_widget(self._busy)
+            b.bold = (m == mode)
+        # 2) 立刻显示转圈，告诉用户"正在切换"（加到顶层 Window，跟跳转转圈一致）
+        overlay = BusyOverlay("正在切换…")
+        Window.add_widget(overlay)
         # 3) 页面重建延后到下一帧，让点击/转圈先画出来，不卡手感
-        Clock.schedule_once(lambda dt: self._finish_mode_switch(), 0.016)
-
-    def _finish_mode_switch(self, dt):
-        self._invalidate()
-        if self._busy is not None:
-            self.remove_widget(self._busy)
-            self._busy = None
+        def rebuild(dt):
+            try:
+                self._invalidate()
+            except Exception:
+                save_crash(traceback.format_exc())
+            if overlay in Window.children:
+                Window.remove_widget(overlay)
+        Clock.schedule_once(rebuild, 0.016)
 
     # ----- 清理建议 -----
     def _cleanup_page(self):
