@@ -45,6 +45,20 @@ jobs:
           yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
           ls -l "$SDK/build-tools/34.0.0/aidl"
 
+      - name: 预置 python-for-android 并打补丁
+        shell: bash
+        # p4a 上游 bug：安装纯 Python 依赖时 pip 命令没带 --platform / --python-version 参数，
+        # 依赖解析出的安卓 wheel（如 charset_normalizer-...-android_24_arm64_v8a.whl）
+        # 会被 pip 判成 "not a supported wheel on this platform"。
+        # 补丁脚本：.github/scripts/patch_p4a.py（只改这一条 pip 命令）
+        run: |
+          exec > >(tee -a /tmp/ci.log) 2>&1
+          set -e
+          P4A_DIR="$GITHUB_WORKSPACE/.buildozer/android/platform/python-for-android"
+          mkdir -p "$(dirname "$P4A_DIR")"
+          git clone --depth 1 --branch master https://github.com/kivy/python-for-android.git "$P4A_DIR"
+          python3 .github/scripts/patch_p4a.py "$P4A_DIR/pythonforandroid/build.py"
+
       - name: 用 buildozer 打 APK
         shell: bash
         run: |
