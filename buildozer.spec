@@ -31,3 +31,8 @@ android.archs = arm64-v8a
 
 android.allow_backup = False
 p4a.bootstrap = sdl2
+
+[buildozer]
+# 云端打包时是 root 身份运行，buildozer 会弹 [y/n] 确认导致失败；这里关掉这个提醒
+warn_on_root = 0
+log_level = 2
