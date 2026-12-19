@@ -301,8 +301,8 @@ class HomeScreen(BoxLayout):
         self.add_widget(header)
 
         tabs = BoxLayout(size_hint_y=None, height=dp(42), padding=[dp(20), 0, dp(20), 0], spacing=dp(6))
-        self.tab_desktop = TabButton("清爽桌面", True, font_size=dp(15), on_release=lambda *a: self.switch("desktop"))
-        self.tab_cleanup = TabButton("清理建议", False, font_size=dp(15), on_release=lambda *a: self.switch("cleanup"))
+        self.tab_desktop = TabButton("清爽桌面", True, size=dp(15), on_release=lambda *a: self.switch("desktop"))
+        self.tab_cleanup = TabButton("清理建议", False, size=dp(15), on_release=lambda *a: self.switch("cleanup"))
         tabs.add_widget(self.tab_desktop)
         tabs.add_widget(self.tab_cleanup)
         self.add_widget(tabs)
