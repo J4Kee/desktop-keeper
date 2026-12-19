@@ -59,20 +59,28 @@ def _scan_android():
     pm = activity.getPackageManager()
     infos = pm.getInstalledApplications(0)
 
+    # 用下标循环取（比直接 for 更稳，pyjnius 对 Java List 的支持因版本而异）
+    count = infos.size()
     apps = []
-    for info in infos:
-        # 跳过没有启动图标的系统组件，只留普通应用
-        if not pm.getLaunchIntentForPackage(info.packageName):
+    for i in range(count):
+        try:
+            info = infos.get(i)
+            package = str(info.packageName)
+            # 跳过没有启动图标的系统组件，只留普通应用
+            if not pm.getLaunchIntentForPackage(package):
+                continue
+            label = pm.getApplicationLabel(info)
+            name = str(label.toString()) if label is not None else package
+            apps.append({
+                "name": name,
+                "package": package,
+                "category": classify(name, package),
+                "size_mb": None,      # 真机第一版先不取大小，后面再补
+                "days_unused": None,  # 真机第一版先不取使用时间，后面再补
+            })
+        except Exception:
+            # 单个 App 读失败就跳过，别让整个列表崩掉
             continue
-        name = str(pm.getApplicationLabel(info).toString())
-        package = str(info.packageName)
-        apps.append({
-            "name": name,
-            "package": package,
-            "category": classify(name, package),
-            "size_mb": None,      # 真机第一版先不取大小，后面再补
-            "days_unused": None,  # 真机第一版先不取使用时间，后面再补
-        })
     apps.sort(key=lambda a: a["name"])
     return apps
 

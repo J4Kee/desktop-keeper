@@ -11,7 +11,7 @@ package.domain = com.desktopkeeper
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas
 
-version = 0.1.0
+version = 0.1.1
 
 # 需要装进包里的 Python 库：python3 + kivy + pyjnius（调安卓接口用的桥）
 requirements = python3,kivy,pyjnius

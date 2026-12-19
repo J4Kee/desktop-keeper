@@ -6,6 +6,8 @@
 """
 
 import os
+import sys
+import traceback
 
 from kivy.config import Config
 
@@ -14,6 +16,35 @@ if "ANDROID_ARGUMENT" not in os.environ:
     Config.set("graphics", "width", "420")
     Config.set("graphics", "height", "820")
     Config.set("graphics", "resizable", "0")
+
+
+# ---------- 闪退时把错误留下来（方便排查）----------
+def save_crash(text):
+    """把错误信息写进文件，返回写成功的路径（都失败返回 None）。"""
+    paths = [
+        # 手机自己的外部目录，不需要任何权限
+        "/storage/emulated/0/Android/data/com.desktopkeeper.app/files/desktopkeeper_crash.txt",
+        # 下载目录（部分安卓版本可能没权限写，失败就跳过）
+        "/storage/emulated/0/Download/desktopkeeper_crash.txt",
+    ]
+    for path in paths:
+        try:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+            return path
+        except Exception:
+            continue
+    return None
+
+
+def _excepthook(exc_type, exc_value, exc_tb):
+    text = "".join(traceback.format_exception(exc_type, exc_value, exc_tb))
+    save_crash(text)
+    sys.__stderr__.write(text)
+
+
+sys.excepthook = _excepthook
 
 
 def register_chinese_font():
@@ -29,8 +60,12 @@ def register_chinese_font():
     ]
     for path in candidates:
         if os.path.exists(path):
-            LabelBase.register(name="Roboto", fn_regular=path)
-            return
+            try:
+                LabelBase.register(name="Roboto", fn_regular=path)
+                return
+            except Exception:
+                save_crash("注册字体失败：%s\n%s" % (path, traceback.format_exc()))
+                continue
 
 
 register_chinese_font()
@@ -286,6 +321,8 @@ class HomeScreen(BoxLayout):
         box.add_widget(left_label(f"很久没用的应用（超过 {cleanup.UNUSED_DAYS} 天） · {len(unused)} 个", 13, SUB, bold=True))
         card = RoundCard(orientation="vertical", padding=[dp(14), dp(8), dp(14), dp(8)],
                          size_hint_y=None, spacing=dp(2))
+        if not unused:
+            card.add_widget(left_label("这一版真机还没接入「多久没用」的数据，下一版补上；电脑预览里有演示数据", 12, SUB))
         for app in unused:
             subtitle = f"{app['days_unused']} 天没用 · {app['size_mb']} MB"
             card.add_widget(CleanupRow(app, subtitle, "去卸载", self._go_uninstall))
@@ -297,6 +334,8 @@ class HomeScreen(BoxLayout):
         box.add_widget(left_label(f"占空间排行 · 共 {cleanup.total_size_mb(self.apps)} MB", 13, SUB, bold=True))
         card2 = RoundCard(orientation="vertical", padding=[dp(14), dp(8), dp(14), dp(8)],
                           size_hint_y=None, spacing=dp(2))
+        if not ranked:
+            card2.add_widget(left_label("这一版真机还没接入「占用空间」的数据，下一版补上", 12, SUB))
         for app in ranked:
             subtitle = f"{app['size_mb']} MB · {app['category']}"
             card2.add_widget(CleanupRow(app, subtitle, "去设置", self._go_settings))
@@ -333,12 +372,29 @@ class HomeScreen(BoxLayout):
             self._popup(f"手机上会跳到「{app['name']}」的系统设置页（存储 / 清缓存）")
 
 
+class CrashScreen(ScrollView):
+    """出错时把错误信息显示在屏幕上（方便截图发给 AI 看），不再直接闪退。"""
+
+    def __init__(self, text, **kwargs):
+        super().__init__(do_scroll_x=False, **kwargs)
+        lbl = Label(text=text, color=(0.85, 0.15, 0.15, 1), font_size=dp(12),
+                    halign="left", valign="top", size_hint_y=None)
+        lbl.bind(width=lambda w, v: setattr(w, "text_size", (v, None)),
+                 texture_size=lambda w, v: setattr(w, "height", v[1]))
+        self.add_widget(lbl)
+
+
 class DesktopKeeperApp(App):
     title = "桌面管家"
 
     def build(self):
         Window.clearcolor = BG
-        return HomeScreen()
+        try:
+            return HomeScreen()
+        except Exception:
+            tb = traceback.format_exc()
+            save_crash(tb)
+            return CrashScreen(tb)
 
     def on_start(self):
         # 测试用：DESKTOP_KEEPER_SNAP=1 时自动截一张图然后退出
@@ -352,4 +408,9 @@ class DesktopKeeperApp(App):
 
 
 if __name__ == "__main__":
-    DesktopKeeperApp().run()
+    try:
+        DesktopKeeperApp().run()
+    except Exception:
+        tb = traceback.format_exc()
+        save_crash(tb)
+        sys.stderr.write(tb)
