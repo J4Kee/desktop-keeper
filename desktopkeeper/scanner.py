@@ -61,46 +61,46 @@ def _scan_android():
 
     d = LAST_SCAN_DEBUG
     d.clear()
-    d.update({"stage": "start", "total": None, "skipped_no_launch": 0, "errors": []})
+    d.update({"stage": "start", "total": None, "resolved": None,
+              "skipped_no_launch": 0, "errors": []})
+
+    def note_err(tag, e):
+        if len(d["errors"]) < 6:
+            d["errors"].append("%s: %s: %s" % (tag, type(e).__name__, e))
 
     activity = autoclass("org.kivy.android.PythonActivity").mActivity
     d["stage"] = "got_activity"
     pm = activity.getPackageManager()
     infos = pm.getInstalledApplications(0)
     d["stage"] = "got_infos"
-
     count = infos.size()
     d["total"] = count
+
     apps = []
-    for i in range(count):
-        try:
-            info = infos.get(i)
-        except Exception as e:
-            if len(d["errors"]) < 5:
-                d["errors"].append("get(%d): %s: %s" % (i, type(e).__name__, e))
-            continue
-        try:
-            package = str(info.packageName)
-        except Exception as e:
-            if len(d["errors"]) < 5:
-                d["errors"].append("packageName(%d): %s: %s" % (i, type(e).__name__, e))
-            continue
-        # 跳过没有启动图标的系统组件，只留普通应用；查失败就当它有（不跳过）
-        try:
-            has_launch = pm.getLaunchIntentForPackage(package) is not None
-        except Exception as e:
-            if len(d["errors"]) < 5:
-                d["errors"].append("launch(%s): %s: %s" % (package, type(e).__name__, e))
-            has_launch = True
-        if not has_launch:
-            d["skipped_no_launch"] += 1
-            continue
+    seen = set()
+
+    def add_from_info(info, from_launcher=False):
+        package = str(info.packageName)
+        if package in seen:
+            return
+        if not from_launcher:
+            # 跳过没有启动图标的系统组件，只留普通应用；查失败就当它有（不跳过）
+            try:
+                has_launch = pm.getLaunchIntentForPackage(package) is not None
+            except Exception as e:
+                note_err("launch", e)
+                has_launch = True
+            if not has_launch:
+                d["skipped_no_launch"] += 1
+                return
+        seen.add(package)
         try:
             label = pm.getApplicationLabel(info)
-            name = str(label.toString()) if label is not None else package
+            name = str(label) if label is not None else package
         except Exception as e:
-            if len(d["errors"]) < 5:
-                d["errors"].append("label(%s): %s: %s" % (package, type(e).__name__, e))
+            note_err("label", e)
+            name = package
+        if not name or name == "None":
             name = package
         apps.append({
             "name": name,
@@ -109,6 +109,30 @@ def _scan_android():
             "size_mb": None,      # 真机第一版先不取大小，后面再补
             "days_unused": None,  # 真机第一版先不取使用时间，后面再补
         })
+
+    for i in range(count):
+        try:
+            add_from_info(infos.get(i))
+        except Exception as e:
+            note_err("get(%d)" % i, e)
+
+    # 如果只读到极少数包（被系统过滤了），再用“查桌面启动器图标”的方式补一遍
+    if len(apps) <= 3:
+        try:
+            Intent = autoclass("android.content.Intent")
+            intent = Intent(Intent.ACTION_MAIN)
+            intent.addCategory(Intent.CATEGORY_LAUNCHER)
+            resolved = pm.queryIntentActivities(intent, 0)
+            d["resolved"] = resolved.size()
+            for i in range(resolved.size()):
+                try:
+                    ri = resolved.get(i)
+                    add_from_info(ri.activityInfo.applicationInfo, from_launcher=True)
+                except Exception as e:
+                    note_err("resolved(%d)" % i, e)
+        except Exception as e:
+            note_err("queryIntentActivities", e)
+
     apps.sort(key=lambda a: a["name"])
     d["stage"] = "done"
     return apps

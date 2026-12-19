@@ -289,17 +289,24 @@ class HomeScreen(BoxLayout):
 
     # ----- 清爽桌面页 -----
     def _desktop_page(self):
-        if not self.apps:
-            # 一个都没扫到：把调试信息显示出来，方便排查
-            info = "已扫描到 0 个应用\n\n调试信息（截图发给 AI）：\n"
-            for k, v in scanner.LAST_SCAN_DEBUG.items():
-                info += "\n%s: %s" % (k, v)
-            info += "\n\n（电脑预览时这里是演示数据，手机上才是真实扫描）"
-            return CrashScreen(info)
         scroll = ScrollView(do_scroll_x=False)
         box = BoxLayout(orientation="vertical", padding=[dp(16), dp(8), dp(16), dp(24)],
                         spacing=dp(10), size_hint_y=None)
         box.bind(minimum_height=box.setter("height"))
+
+        if len(self.apps) <= 3:
+            # 扫到的应用特别少：多半是手机没给「读取应用列表」权限，把提示和调试信息显示出来
+            info = (
+                "只扫到 %d 个应用，多半是手机没给「读取应用列表」权限。\n"
+                "开启方法（荣耀/华为）：设置 → 应用 → 权限管理 → 右上角三个点 → 设置 → 关闭「权限精简显示」"
+                "→ 返回，找到「读取应用列表」→ 允许「桌面管家」→ 关掉 App 重开。\n"
+                "调试信息：%s" % (len(self.apps), scanner.LAST_SCAN_DEBUG)
+            )
+            hint = Label(text=info, color=(0.85, 0.15, 0.15, 1), font_size=dp(12),
+                         halign="left", valign="top", size_hint_y=None)
+            hint.bind(width=lambda w, v: setattr(w, "text_size", (v, None)),
+                      texture_size=lambda w, v: setattr(w, "height", v[1]))
+            box.add_widget(hint)
 
         for category, items in cleanup.group_by_category(self.apps):
             box.add_widget(left_label(f"{category}  ·  {len(items)} 个", 13, SUB, bold=True))
