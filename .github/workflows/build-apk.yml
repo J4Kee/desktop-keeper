@@ -1,0 +1,127 @@
+name: Build APK
+
+# 每次 push 到 main，或者手动点按钮，都会在 GitHub 云端自动打 APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# 需要写权限：打包失败时把日志推到 ci-logs 分支（让 AI 能直接读日志，不用人截图）
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # 直接用 Kivy 官方维护的 buildozer 镜像（里面安卓 SDK / NDK / Java / buildozer 都装好了）
+    container:
+      image: kivy/buildozer:latest
+    steps:
+      - name: 取出代码
+        uses: actions/checkout@v4
+
+      # ---- 缓存：第一次打包还是要十几分钟，之后命中缓存大约 2-4 分钟 ----
+      - name: 缓存 安卓 SDK / NDK（~/.buildozer）
+        uses: actions/cache@v4
+        with:
+          path: ~/.buildozer
+          key: android-sdk-ndk-v1
+
+      - name: 缓存 p4a 编译产物（Python/Kivy 等库的编译结果）
+        uses: actions/cache@v4
+        with:
+          path: .buildozer/android/platform/build-arm64-v8a
+          key: p4a-build-v1-${{ hashFiles('buildozer.spec', '.github/scripts/patch_p4a.py') }}
+          restore-keys: |
+            p4a-build-v1-
+
+      - name: 先跑单元测试（测试不过就不打包）
+        run: python3 -m unittest discover -s tests -v
+
+      - name: 预先装好安卓 SDK（稳定版 build-tools）
+        shell: bash
+        # 为什么不交给 buildozer 自己装：它会把 sdkmanager 列表里最新的
+        # build-tools 拿来装，而最新的 38.0.8rc2 是预览版，装不上，最后报 Aidl not found。
+        # 这里我们自己装稳定版：platform-tools + android-34 平台 + build-tools 34.0.0，
+        # 再让 buildozer 跳过自动更新（buildozer.spec 里 android.skip_update = True）。
+        # 命中缓存时 SDK 已经在，直接跳过。
+        run: |
+          exec > >(tee -a /tmp/ci.log) 2>&1
+          set +o pipefail   # 下面用 yes 喂 y，sdkmanager 退出时 yes 会报 SIGPIPE(141)，不算错
+          set -e
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          if [ -x "$SDK/tools/bin/sdkmanager" ] && [ -d "$SDK/build-tools/34.0.0" ] && [ -d "$SDK/platforms/android-34" ]; then
+            echo "SDK 已存在（来自缓存），跳过安装"
+            exit 0
+          fi
+          mkdir -p "$SDK"
+          cd /tmp
+          # 镜像里不一定有 curl，用 python 自带功能下载
+          python3 -c "import urllib.request; urllib.request.urlretrieve('https://dl.google.com/android/repository/commandlinetools-linux-6514223_latest.zip', '/tmp/cmdline-tools.zip')"
+          unzip -q cmdline-tools.zip -d "$SDK"
+          # 这个压缩包解压出来就是 tools/，里面 tools/bin/sdkmanager 正好是 buildozer 认的路径
+          ls "$SDK/tools/bin/sdkmanager"
+          yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" --licenses > /dev/null
+          yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          ls -l "$SDK/build-tools/34.0.0/aidl"
+
+      - name: 预置 python-for-android 并打补丁
+        shell: bash
+        # p4a 上游 bug：安装纯 Python 依赖时 pip 命令没带 --platform / --python-version 参数，
+        # 依赖解析出的安卓 wheel（如 charset_normalizer-...-android_24_arm64_v8a.whl）
+        # 会被 pip 判成 "not a supported wheel on this platform"。
+        # 补丁脚本：.github/scripts/patch_p4a.py（只改这一条 pip 命令）
+        run: |
+          exec > >(tee -a /tmp/ci.log) 2>&1
+          set -e
+          P4A_DIR="$GITHUB_WORKSPACE/.buildozer/android/platform/python-for-android"
+          mkdir -p "$(dirname "$P4A_DIR")"
+          git clone --depth 1 --branch master https://github.com/kivy/python-for-android.git "$P4A_DIR"
+          python3 .github/scripts/patch_p4a.py "$P4A_DIR/pythonforandroid/build.py"
+
+      - name: 用 buildozer 打 APK
+        shell: bash
+        run: |
+          exec > >(tee -a /tmp/ci.log) 2>&1
+          buildozer android debug
+
+      - name: 上传打好的 APK（在 Actions 页面下载）
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktopkeeper-apk
+          path: bin/*.apk
+
+      - name: 把 APK 发到 Release 最新测试版（公开链接，手机直接下载）
+        if: success()
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          APK=$(ls bin/*.apk | head -n 1)
+          python3 .github/scripts/upload_release.py "$APK"
+
+      - name: 失败时把日志推到 ci-logs 分支
+        # 只有前面步骤失败才跑；把本次完整日志（去颜色、截最后一段）提交到 ci-logs 分支，
+        # 公开仓库任何人都能读，AI 就能直接看日志自己修，不用人截图。
+        if: failure()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          LOG=/tmp/ci-failed-log.txt
+          if [ -f /tmp/ci.log ]; then
+            sed -r 's/\x1B\[[0-9;]*[mK]//g' /tmp/ci.log | tail -n 1200 | tail -c 160000 > "$LOG"
+          else
+            echo "(没有抓到日志)" > "$LOG"
+          fi
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          cd "$GITHUB_WORKSPACE"
+          git config user.email "actions@users.noreply.github.com"
+          git config user.name "github-actions"
+          git checkout --orphan ci-logs-tmp
+          cp "$LOG" ci-failed-log.txt
+          git add -f ci-failed-log.txt
+          git commit -m "失败日志：run ${GITHUB_RUN_ID}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/ci-logs

@@ -1,0 +1,1200 @@
+  system-images;android-30;google_atd;x86                                         | 1                 | Google APIs ATD Intel x86 Atom System Image                       
+  system-images;android-30;google_atd;x86_64                                      | 2                 | Google APIs ATD Intel x86_64 Atom System Image                    
+  system-images;android-31;android-tv;arm64-v8a                                   | 4                 | Android TV ARM 64 v8a System Image                                
+  system-images;android-31;android-tv;x86                                         | 4                 | Android TV Intel x86 Atom System Image                            
+  system-images;android-31;aosp_atd;arm64-v8a                                     | 1                 | AOSP ATD ARM 64 v8a System Image                                  
+  system-images;android-31;aosp_atd;x86_64                                        | 2                 | AOSP ATD Intel x86_64 Atom System Image                           
+  system-images;android-31;default;arm64-v8a                                      | 4                 | ARM 64 v8a System Image                                           
+  system-images;android-31;default;x86_64                                         | 5                 | Intel x86_64 Atom System Image                                    
+  system-images;android-31;google-tv;arm64-v8a                                    | 4                 | Google TV ARM 64 v8a System Image                                 
+  system-images;android-31;google-tv;x86                                          | 4                 | Google TV Intel x86 Atom System Image                             
+  system-images;android-31;google_apis;arm64-v8a                                  | 11                | Google APIs ARM 64 v8a System Image                               
+  system-images;android-31;google_apis;x86_64                                     | 14                | Google APIs Intel x86_64 Atom System Image                        
+  system-images;android-31;google_apis_playstore;arm64-v8a                        | 9                 | Google Play ARM 64 v8a System Image                               
+  system-images;android-31;google_apis_playstore;x86_64                           | 9                 | Google Play Intel x86_64 Atom System Image                        
+  system-images;android-31;google_atd;arm64-v8a                                   | 1                 | Google APIs ATD ARM 64 v8a System Image                           
+  system-images;android-31;google_atd;x86_64                                      | 2                 | Google APIs ATD Intel x86_64 Atom System Image                    
+  system-images;android-32;android-desktop;arm64-v8a                              | 5                 | Desktop ARM 64 v8a System Image                                   
+  system-images;android-32;android-desktop;x86_64                                 | 5                 | Desktop Intel x86_64 Atom System Image                            
+  system-images;android-32;aosp_atd;arm64-v8a                                     | 1                 | AOSP ATD ARM 64 v8a System Image                                  
+  system-images;android-32;aosp_atd;x86_64                                        | 1                 | AOSP ATD Intel x86_64 Atom System Image                           
+  system-images;android-32;default;arm64-v8a                                      | 2                 | ARM 64 v8a System Image                                           
+  system-images;android-32;default;x86_64                                         | 2                 | Intel x86_64 Atom System Image                                    
+  system-images;android-32;google_apis;arm64-v8a                                  | 8                 | Google APIs ARM 64 v8a System Image                               
+  system-images;android-32;google_apis;x86_64                                     | 8                 | Google APIs Intel x86_64 Atom System Image                        
+  system-images;android-32;google_apis_playstore;arm64-v8a                        | 4                 | Google Play ARM 64 v8a System Image                               
+  system-images;android-32;google_apis_playstore;x86_64                           | 4                 | Google Play Intel x86_64 Atom System Image                        
+  system-images;android-32;google_atd;arm64-v8a                                   | 1                 | Google APIs ATD ARM 64 v8a System Image                           
+  system-images;android-32;google_atd;x86_64                                      | 1                 | Google APIs ATD Intel x86_64 Atom System Image                    
+  system-images;android-33-ext5;google_apis_playstore;arm64-v8a                   | 2                 | Google Play ARM 64 v8a System Image                               
+  system-images;android-33-ext5;google_apis_playstore;x86_64                      | 2                 | Google Play Intel x86_64 Atom System Image                        
+  system-images;android-33;android-automotive-distant-display-playstore;arm64-v8a | 2                 | Automotive Distant Display with Google Play arm64-v8a System Image
+  system-images;android-33;android-automotive-distant-display-playstore;x86_64    | 2                 | Automotive Distant Display with Google Play x86_64 System Image   
+  system-images;android-33;android-automotive;arm64-v8a                           | 5                 | Android Automotive with Google APIs arm64-v8a System Image        
+  system-images;android-33;android-automotive;x86_64                              | 5                 | Android Automotive with Google APIs x86_64 System Image           
+  system-images;android-33;android-desktop;arm64-v8a                              | 4                 | Desktop ARM 64 v8a System Image                                   
+  system-images;android-33;android-desktop;x86_64                                 | 4                 | Desktop Intel x86_64 Atom System Image                            
+  system-images;android-33;android-tv;arm64-v8a                                   | 5                 | Android TV ARM 64 v8a System Image                                
+  system-images;android-33;android-tv;x86                                         | 5                 | Android TV Intel x86 Atom System Image                            
+  system-images;android-33;android-wear;arm64-v8a                                 | 4                 | Wear OS 4 ARM 64 v8a System Image                                 
+  system-images;android-33;android-wear;x86_64                                    | 4                 | Wear OS 4 Intel x86_64 Atom System Image                          
+  system-images;android-33;aosp_atd;arm64-v8a                                     | 2                 | AOSP ATD ARM 64 v8a System Image                                  
+  system-images;android-33;aosp_atd;x86_64                                        | 2                 | AOSP ATD Intel x86_64 Atom System Image                           
+  system-images;android-33;default;arm64-v8a                                      | 2                 | ARM 64 v8a System Image                                           
+  system-images;android-33;default;x86_64                                         | 2                 | Intel x86_64 Atom System Image                                    
+  system-images;android-33;google-tv;arm64-v8a                                    | 5                 | Google TV ARM 64 v8a System Image                                 
+  system-images;android-33;google-tv;x86                                          | 5                 | Google TV Intel x86 Atom System Image                             
+  system-images;android-33;google_apis;arm64-v8a                                  | 17                | Google APIs ARM 64 v8a System Image                               
+  system-images;android-33;google_apis;x86_64                                     | 17                | Google APIs Intel x86_64 Atom System Image                        
+  system-images;android-33;google_apis_playstore;arm64-v8a                        | 9                 | Google Play ARM 64 v8a System Image                               
+  system-images;android-33;google_apis_playstore;x86_64                           | 9                 | Google Play Intel x86_64 Atom System Image                        
+  system-images;android-33;google_atd;arm64-v8a                                   | 2                 | Google APIs ATD ARM 64 v8a System Image                           
+  system-images;android-33;google_atd;x86_64                                      | 2                 | Google APIs ATD Intel x86_64 Atom System Image                    
+  system-images;android-34-ext10;google_apis_playstore;arm64-v8a                  | 2                 | Google Play ARM 64 v8a System Image                               
+  system-images;android-34-ext10;google_apis_playstore;x86_64                     | 2                 | Google Play Intel x86_64 Atom System Image                        
+  system-images;android-34-ext11;google_apis_playstore;arm64-v8a                  | 1                 | Google Play ARM 64 v8a System Image                               
+  system-images;android-34-ext11;google_apis_playstore;x86_64                     | 1                 | Google Play Intel x86_64 Atom System Image                        
+  system-images;android-34-ext12;google_apis_playstore;arm64-v8a                  | 1                 | Google Play ARM 64 v8a System Image                               
+  system-images;android-34-ext12;google_apis_playstore;x86_64                     | 1                 | Google Play Intel x86_64 Atom System Image                        
+  system-images;android-34-ext8;google_apis_playstore;arm64-v8a                   | 2                 | Google Play ARM 64 v8a System Image                               
+  system-images;android-34-ext8;google_apis_playstore;x86_64                      | 2                 | Google Play Intel x86_64 Atom System Image                        
+  system-images;android-34-ext9;android-automotive-playstore;arm64-v8a            | 5                 | Android Automotive with Google Play arm64-v8a System Image        
+  system-images;android-34-ext9;android-automotive-playstore;x86_64               | 5                 | Android Automotive with Google Play x86_64 System Image           
+  system-images;android-34-ext9;android-automotive;arm64-v8a                      | 6                 | Android Automotive with Google APIs arm64-v8a System Image        
+  system-images;android-34-ext9;android-automotive;x86_64                         | 6                 | Android Automotive with Google APIs x86_64 System Image           
+  system-images;android-34;android-desktop;arm64-v8a                              | 1                 | Desktop ARM 64 v8a System Image                                   
+  system-images;android-34;android-desktop;x86_64                                 | 1                 | Desktop Intel x86_64 Atom System Image                            
+  system-images;android-34;android-tv;arm64-v8a                                   | 3                 | Android TV ARM 64 v8a System Image                                
+  system-images;android-34;android-tv;x86                                         | 3                 | Android TV Intel x86 Atom System Image                            
+  system-images;android-34;android-wear;arm64-v8a                                 | 1                 | Wear OS 5 ARM 64 v8a System Image                                 
+  system-images;android-34;android-wear;x86_64                                    | 1                 | Wear OS 5 Intel x86_64 Atom System Image                          
+  system-images;android-34;aosp_atd;arm64-v8a                                     | 2                 | AOSP ATD ARM 64 v8a System Image                                  
+  system-images;android-34;aosp_atd;x86_64                                        | 2                 | AOSP ATD Intel x86_64 Atom System Image                           
+  system-images;android-34;default;arm64-v8a                                      | 4                 | ARM 64 v8a System Image                                           
+  system-images;android-34;default;x86_64                                         | 4                 | Intel x86_64 Atom System Image                                    
+  system-images;android-34;google-tv;arm64-v8a                                    | 3                 | Google TV ARM 64 v8a System Image                                 
+  system-images;android-34;google-tv;x86                                          | 3                 | Google TV Intel x86 Atom System Image                             
+  system-images;android-34;google_apis;arm64-v8a                                  | 14                | Google APIs ARM 64 v8a System Image                               
+  system-images;android-34;google_apis;x86_64                                     | 14                | Google APIs Intel x86_64 Atom System Image                        
+  system-images;android-34;google_apis_playstore;arm64-v8a                        | 14                | Google Play ARM 64 v8a System Image                               
+  system-images;android-34;google_apis_playstore;x86_64                           | 14                | Google Play Intel x86_64 Atom System Image                        
+  system-images;android-34;google_atd;arm64-v8a                                   | 1                 | Google APIs ATD ARM 64 System Image                               
+  system-images;android-34;google_atd;x86_64                                      | 1                 | Google APIs ATD Intel x86_64 Atom System Image                    
+  system-images;android-35-ext14;google_apis_playstore;arm64-v8a                  | 1                 | Google Play ARM 64 v8a System Image                               
+  system-images;android-35-ext14;google_apis_playstore;x86_64                     | 1                 | Google Play Intel x86_64 Atom System Image                        
+  system-images;android-35-ext15;android-automotive-playstore;arm64-v8a           | 5                 | Android Automotive with Google Play arm64-v8a System Image        
+  system-images;android-35-ext15;android-automotive-playstore;x86_64              | 5                 | Android Automotive with Google Play x86_64 System Image           
+  system-images;android-35-ext15;android-automotive;arm64-v8a                     | 5                 | Android Automotive with Google APIs arm64-v8a System Image        
+  system-images;android-35-ext15;android-automotive;x86_64                        | 5                 | Android Automotive with Google APIs x86_64 System Image           
+  system-images;android-35-ext15;android-wear;arm64-v8a                           | 1                 | Wear OS 5.1 ARM 64 v8a System Image                               
+  system-images;android-35-ext15;android-wear;x86_64                              | 1                 | Wear OS 5.1 Intel x86_64 Atom System Image                        
+  system-images;android-35-ext15;google_apis;arm64-v8a                            | 1                 | Google APIs ARM 64 v8a System Image                               
+  system-images;android-35-ext15;google_apis;x86_64                               | 1                 | Google APIs Intel x86_64 Atom System Image                        
+  system-images;android-35-ext15;google_apis_playstore;arm64-v8a                  | 1                 | Google Play ARM 64 v8a System Image                               
+  system-images;android-35-ext15;google_apis_playstore;x86_64                     | 1                 | Google Play Intel x86_64 Atom System Image                        
+  system-images;android-35;aosp_atd;arm64-v8a                                     | 1                 | AOSP ATD ARM 64 System Image                                      
+  system-images;android-35;aosp_atd;x86_64                                        | 1                 | AOSP ATD Intel x86_64 Atom System Image                           
+  system-images;android-35;default;arm64-v8a                                      | 2                 | ARM 64 v8a System Image                                           
+  system-images;android-35;default;x86_64                                         | 2                 | Intel x86_64 Atom System Image                                    
+  system-images;android-35;google_apis;arm64-v8a                                  | 9                 | Google APIs ARM 64 v8a System Image                               
+  system-images;android-35;google_apis;x86_64                                     | 9                 | Google APIs Intel x86_64 Atom System Image                        
+  system-images;android-35;google_apis_playstore;arm64-v8a                        | 9                 | Google Play ARM 64 v8a System Image                               
+  system-images;android-35;google_apis_playstore;x86_64                           | 9                 | Google Play Intel x86_64 Atom System Image                        
+  system-images;android-35;google_apis_playstore_ps16k;arm64-v8a                  | 5                 | 16 KB Page Size Google Play ARM 64 v8a System Image               
+  system-images;android-35;google_apis_playstore_ps16k;x86_64                     | 5                 | 16 KB Page Size Google Play Intel x86_64 Atom System Image        
+  system-images;android-35;google_apis_ps16k;arm64-v8a                            | 5                 | 16 KB Page Size Google APIs ARM 64 v8a System Image               
+  system-images;android-35;google_apis_ps16k;x86_64                               | 5                 | 16 KB Page Size Google APIs Intel x86_64 Atom System Image        
+  system-images;android-35;google_atd;arm64-v8a                                   | 1                 | Google APIs ATD ARM 64 System Image                               
+  system-images;android-35;google_atd;x86_64                                      | 1                 | Google APIs ATD Intel x86_64 Atom System Image                    
+  system-images;android-36-ext18;google_apis;arm64-v8a                            | 1                 | Google APIs ARM 64 v8a System Image                               
+  system-images;android-36-ext18;google_apis;x86_64                               | 1                 | Google APIs Intel x86_64 Atom System Image                        
+  system-images;android-36-ext18;google_apis_playstore;arm64-v8a                  | 1                 | Google Play ARM 64 v8a System Image                               
+  system-images;android-36-ext18;google_apis_playstore;x86_64                     | 1                 | Google Play Intel x86_64 Atom System Image                        
+  system-images;android-36-ext19;google_apis;arm64-v8a                            | 1                 | Google APIs ARM 64 v8a System Image                               
+  system-images;android-36-ext19;google_apis;x86_64                               | 1                 | Google APIs Intel x86_64 Atom System Image                        
+  system-images;android-36-ext19;google_apis_playstore;arm64-v8a                  | 1                 | Google Play ARM 64 v8a System Image                               
+  system-images;android-36-ext19;google_apis_playstore;x86_64                     | 1                 | Google Play Intel x86_64 Atom System Image                        
+  system-images;android-36;android-tv;arm64-v8a                                   | 4                 | Android TV ARM 64 v8a System Image                                
+  system-images;android-36;android-tv;x86                                         | 4                 | Android TV Intel x86 Atom System Image                            
+  system-images;android-36;android-tv;x86_64                                      | 4                 | Android TV Intel x86_64 Atom System Image                         
+  system-images;android-36;android-wear-signed;arm64-v8a                          | 1                 | Wear OS 6.0 ARM 64 v8a System Image (signed)                      
+  system-images;android-36;android-wear-signed;x86_64                             | 1                 | Wear OS 6.0 Intel x86_64 Atom System Image (signed)               
+  system-images;android-36;aosp_atd;arm64-v8a                                     | 1                 | AOSP ATD ARM 64 System Image                                      
+  system-images;android-36;aosp_atd;x86_64                                        | 1                 | AOSP ATD Intel x86_64 Atom System Image                           
+  system-images;android-36;default;arm64-v8a                                      | 2                 | ARM 64 v8a System Image                                           
+  system-images;android-36;default;x86_64                                         | 2                 | Intel x86_64 Atom System Image                                    
+  system-images;android-36;google-tv-ps16k;arm64-v8a                              | 4                 | 16 KB Page Size Google TV ARM 64 v8a System Image                 
+  system-images;android-36;google-tv-ps16k;x86_64                                 | 4                 | 16 KB Page Size Google TV Intel x86_64 Atom System Image          
+  system-images;android-36;google-tv;arm64-v8a                                    | 4                 | Google TV ARM 64 v8a System Image                                 
+  system-images;android-36;google-tv;x86                                          | 4                 | Google TV Intel x86 Atom System Image                             
+  system-images;android-36;google-tv;x86_64                                       | 4                 | Google TV Intel x86_64 Atom System Image                          
+  system-images;android-36;google_apis;arm64-v8a                                  | 7                 | Google APIs ARM 64 v8a System Image                               
+  system-images;android-36;google_apis;x86_64                                     | 7                 | Google APIs Intel x86_64 Atom System Image                        
+  system-images;android-36;google_apis_playstore;arm64-v8a                        | 7                 | Google Play ARM 64 v8a System Image                               
+  system-images;android-36;google_apis_playstore;x86_64                           | 7                 | Google Play Intel x86_64 Atom System Image                        
+  system-images;android-36;google_apis_playstore_ps16k;arm64-v8a                  | 7                 | 16 KB Page Size Google Play ARM 64 v8a System Image               
+  system-images;android-36;google_apis_playstore_ps16k;x86_64                     | 7                 | 16 KB Page Size Google Play Intel x86_64 Atom System Image        
+  system-images;android-36;google_apis_ps16k;arm64-v8a                            | 7                 | 16 KB Page Size Google APIs ARM 64 v8a System Image               
+  system-images;android-36;google_apis_ps16k;x86_64                               | 7                 | 16 KB Page Size Google APIs Intel x86_64 Atom System Image        
+  system-images;android-36;google_atd;arm64-v8a                                   | 1                 | Google APIs ATD ARM 64 System Image                               
+  system-images;android-36;google_atd;x86_64                                      | 1                 | Google APIs ATD Intel x86_64 Atom System Image                    
+
+[WARNING]: prerequisites.py is experimental and does not support all prerequisites yet.
+[WARNING]: Please report any issues to the python-for-android issue tracker.
+[WARNING]: prerequisites.py is experimental and does not support all prerequisites yet.
+[WARNING]: Please report any issues to the python-for-android issue tracker.
+[INFO]:    Will compile for the following archs: arm64-v8a
+[INFO]:    Found Android API target in $ANDROIDAPI: 34
+[INFO]:    Available Android APIs are (34)
+[INFO]:    Requested API target 34 is available, continuing.
+[INFO]:    Found NDK dir in $ANDROIDNDK: /github/home/.buildozer/android/platform/android-ndk-r28c
+[INFO]:    Found NDK version 28c
+[WARNING]: Maximum recommended NDK version is 28c, but newer versions may work.
+[WARNING]: Newer NDKs may not be fully supported by p4a.
+[INFO]:    Getting NDK API version (i.e. minimum supported API) from user argument
+[DEBUG]:   All possible dists: [<Distribution: name app with recipes (hostpython3, libffi, openssl, sdl2_image, sdl2_mixer, sdl2_ttf, sqlite3, python3, sdl2, pyjnius, setuptools, android, kivy, certifi, chardet, filetype, idna, requests, urllib3, six)>]
+[DEBUG]:   Dist matching name and arch: [<Distribution: name app with recipes (hostpython3, libffi, openssl, sdl2_image, sdl2_mixer, sdl2_ttf, sqlite3, python3, sdl2, pyjnius, setuptools, android, kivy, certifi, chardet, filetype, idna, requests, urllib3, six)>]
+[DEBUG]:   Dist matching ndk_api and recipe: [<Distribution: name app with recipes (hostpython3, libffi, openssl, sdl2_image, sdl2_mixer, sdl2_ttf, sqlite3, python3, sdl2, pyjnius, setuptools, android, kivy, certifi, chardet, filetype, idna, requests, urllib3, six)>]
+[INFO]:    Of the existing distributions, the following meet the given requirements:
+[INFO]:    	app: min API 24, includes recipes (hostpython3, libffi, openssl, sdl2_image, sdl2_mixer, sdl2_ttf, sqlite3, python3, sdl2, pyjnius, setuptools, android, kivy, certifi, chardet, filetype, idna, requests, urllib3, six), built for archs (arm64-v8a)
+[INFO]:    app has compatible recipes, using this one
+[WARNING]: prerequisites.py is experimental and does not support all prerequisites yet.
+[WARNING]: Please report any issues to the python-for-android issue tracker.
+[WARNING]: prerequisites.py is experimental and does not support all prerequisites yet.
+[WARNING]: Please report any issues to the python-for-android issue tracker.
+[INFO]:    Will compile for the following archs: arm64-v8a
+[INFO]:    Found Android API target in $ANDROIDAPI: 34
+[INFO]:    Available Android APIs are (34)
+[INFO]:    Requested API target 34 is available, continuing.
+[INFO]:    Found NDK dir in $ANDROIDNDK: /github/home/.buildozer/android/platform/android-ndk-r28c
+[INFO]:    Found NDK version 28c
+[WARNING]: Maximum recommended NDK version is 28c, but newer versions may work.
+[WARNING]: Newer NDKs may not be fully supported by p4a.
+[INFO]:    Getting NDK API version (i.e. minimum supported API) from user argument
+[DEBUG]:   All possible dists: [<Distribution: name app with recipes (hostpython3, libffi, openssl, sdl2_image, sdl2_mixer, sdl2_ttf, sqlite3, python3, sdl2, pyjnius, setuptools, android, kivy, certifi, chardet, filetype, idna, requests, urllib3, six)>]
+[DEBUG]:   Dist matching name and arch: [<Distribution: name app with recipes (hostpython3, libffi, openssl, sdl2_image, sdl2_mixer, sdl2_ttf, sqlite3, python3, sdl2, pyjnius, setuptools, android, kivy, certifi, chardet, filetype, idna, requests, urllib3, six)>]
+[DEBUG]:   Dist matching ndk_api and recipe: [<Distribution: name app with recipes (hostpython3, libffi, openssl, sdl2_image, sdl2_mixer, sdl2_ttf, sqlite3, python3, sdl2, pyjnius, setuptools, android, kivy, certifi, chardet, filetype, idna, requests, urllib3, six)>]
+[INFO]:    Of the existing distributions, the following meet the given requirements:
+[INFO]:    	app: min API 24, includes recipes (hostpython3, libffi, openssl, sdl2_image, sdl2_mixer, sdl2_ttf, sqlite3, python3, sdl2, pyjnius, setuptools, android, kivy, certifi, chardet, filetype, idna, requests, urllib3, six), built for archs (arm64-v8a)
+[INFO]:    app has compatible recipes, using this one
+[DEBUG]:   All possible dists: [<Distribution: name app with recipes (hostpython3, libffi, openssl, sdl2_image, sdl2_mixer, sdl2_ttf, sqlite3, python3, sdl2, pyjnius, setuptools, android, kivy, certifi, chardet, filetype, idna, requests, urllib3, six)>]
+[DEBUG]:   Dist matching name and arch: [<Distribution: name app with recipes (hostpython3, libffi, openssl, sdl2_image, sdl2_mixer, sdl2_ttf, sqlite3, python3, sdl2, pyjnius, setuptools, android, kivy, certifi, chardet, filetype, idna, requests, urllib3, six)>]
+[DEBUG]:   Dist matching ndk_api and recipe: [<Distribution: name app with recipes (hostpython3, libffi, openssl, sdl2_image, sdl2_mixer, sdl2_ttf, sqlite3, python3, sdl2, pyjnius, setuptools, android, kivy, certifi, chardet, filetype, idna, requests, urllib3, six)>]
+[INFO]:    Of the existing distributions, the following meet the given requirements:
+[INFO]:    	app: min API 24, includes recipes (hostpython3, libffi, openssl, sdl2_image, sdl2_mixer, sdl2_ttf, sqlite3, python3, sdl2, pyjnius, setuptools, android, kivy, certifi, chardet, filetype, idna, requests, urllib3, six), built for archs (arm64-v8a)
+[INFO]:    app has compatible recipes, using this one
+[INFO]:    -> directory context /__w/desktop-keeper/desktop-keeper/.buildozer/android/platform/build-arm64-v8a/build/bootstrap_builds/sdl2
+[INFO]:    <- directory context /__w/desktop-keeper/desktop-keeper/.buildozer/android/platform/python-for-android
+[INFO]:    -> directory context /__w/desktop-keeper/desktop-keeper/.buildozer/android/platform/build-arm64-v8a/dists/app
+[DEBUG]:   Remove directory and subdirectory src/main/assets
+[DEBUG]:   Create directory src/main/assets
+# Skipping update to build tools 38.0.0rc2 due to spec setting
+# Check that aidl can be executed
+# Search for Aidl
+#  -> found at /github/home/.buildozer/android/platform/android-sdk/build-tools/35.0.0/aidl
+# Run '/github/home/.buildozer/android/platform/android-sdk/build-tools/35.0.0/aidl' ...
+# Cwd None
+# Downloading platform api target if necessary
+# Android packages installation done.
+# Run '/home/user/.venv/bin/python3 -m pythonforandroid.toolchain aab -h --color=always --storage-dir=/__w/desktop-keeper/desktop-keeper/.buildozer/android/platform/build-arm64-v8a --ndk-api=24 --ignore-setup-py --debug' ...
+# Cwd /__w/desktop-keeper/desktop-keeper/.buildozer/android/platform/python-for-android
+# Check application requirements
+# Compile platform
+# Run '/home/user/.venv/bin/python3 -m pythonforandroid.toolchain create --dist_name=app --bootstrap=sdl2 --requirements=python3,kivy,pyjnius --arch=arm64-v8a --copy-libs --color=always --storage-dir=/__w/desktop-keeper/desktop-keeper/.buildozer/android/platform/build-arm64-v8a --ndk-api=24 --ignore-setup-py --debug' ...
+# Cwd /__w/desktop-keeper/desktop-keeper/.buildozer/android/platform/python-for-android
+# Build the application #1
+# Copy application source from /__w/desktop-keeper/desktop-keeper
+# Remove directory and subdirectory /__w/desktop-keeper/desktop-keeper/.buildozer/android/app
+# Create directory /__w/desktop-keeper/desktop-keeper/.buildozer/android/app
+# Copy /__w/desktop-keeper/desktop-keeper/main.py to /__w/desktop-keeper/desktop-keeper/.buildozer/android/app/main.py
+# Copy /__w/desktop-keeper/desktop-keeper/app_main.py to /__w/desktop-keeper/desktop-keeper/.buildozer/android/app/app_main.py
+# Create directory /__w/desktop-keeper/desktop-keeper/.buildozer/android/app/tests
+# Copy /__w/desktop-keeper/desktop-keeper/tests/test_classifier.py to /__w/desktop-keeper/desktop-keeper/.buildozer/android/app/tests/test_classifier.py
+# Create directory /__w/desktop-keeper/desktop-keeper/.buildozer/android/app/desktopkeeper
+# Copy /__w/desktop-keeper/desktop-keeper/desktopkeeper/scanner.py to /__w/desktop-keeper/desktop-keeper/.buildozer/android/app/desktopkeeper/scanner.py
+# Copy /__w/desktop-keeper/desktop-keeper/desktopkeeper/__init__.py to /__w/desktop-keeper/desktop-keeper/.buildozer/android/app/desktopkeeper/__init__.py
+# Copy /__w/desktop-keeper/desktop-keeper/desktopkeeper/cleanup.py to /__w/desktop-keeper/desktop-keeper/.buildozer/android/app/desktopkeeper/cleanup.py
+# Copy /__w/desktop-keeper/desktop-keeper/desktopkeeper/groups.py to /__w/desktop-keeper/desktop-keeper/.buildozer/android/app/desktopkeeper/groups.py
+# Copy /__w/desktop-keeper/desktop-keeper/desktopkeeper/classifier.py to /__w/desktop-keeper/desktop-keeper/.buildozer/android/app/desktopkeeper/classifier.py
+# copy /__w/desktop-keeper/desktop-keeper/.buildozer/applibs to /__w/desktop-keeper/desktop-keeper/.buildozer/android/app/_applibs
+# Copy /home/user/.venv/lib/python3.14/site-packages/buildozer/sitecustomize.py to /__w/desktop-keeper/desktop-keeper/.buildozer/android/app/sitecustomize.py
+# Package the application
+# project.properties updated
+# Run '/home/user/.venv/bin/python3 -m pythonforandroid.toolchain apk --bootstrap sdl2 --dist_name app --name 桌面管家 --version 0.3.0 --package com.desktopkeeper.app --minsdk 24 --ndk-api 24 --private /__w/desktop-keeper/desktop-keeper/.buildozer/android/app --permission android.permission.QUERY_ALL_PACKAGES --permission android.permission.INTERNET --permission android.permission.PACKAGE_USAGE_STATS --android-entrypoint org.kivy.android.PythonActivity --android-apptheme @android:style/Theme.NoTitleBar --orientation portrait --window --enable-androidx --allow-backup false --copy-libs --arch arm64-v8a --color=always --storage-dir=/__w/desktop-keeper/desktop-keeper/.buildozer/android/platform/build-arm64-v8a --ndk-api=24 --ignore-setup-py --debug' ...
+# Cwd /__w/desktop-keeper/desktop-keeper/.buildozer/android/platform/python-for-android
+Compiling '/__w/desktop-keeper/desktop-keeper/.buildozer/android/app/sitecustomize.py'...
+Compiling '/__w/desktop-keeper/desktop-keeper/.buildozer/android/app/main.py'...
+Compiling '/__w/desktop-keeper/desktop-keeper/.buildozer/android/app/app_main.py'...
+Compiling '/__w/desktop-keeper/desktop-keeper/.buildozer/android/app/tests/test_classifier.py'...
+Compiling '/__w/desktop-keeper/desktop-keeper/.buildozer/android/app/desktopkeeper/scanner.py'...
+Compiling '/__w/desktop-keeper/desktop-keeper/.buildozer/android/app/desktopkeeper/__init__.py'...
+Compiling '/__w/desktop-keeper/desktop-keeper/.buildozer/android/app/desktopkeeper/cleanup.py'...
+Compiling '/__w/desktop-keeper/desktop-keeper/.buildozer/android/app/desktopkeeper/groups.py'...
+Compiling '/__w/desktop-keeper/desktop-keeper/.buildozer/android/app/desktopkeeper/classifier.py'...
+[DEBUG]:   Remove directory and subdirectory /tmp/p4a-extra-env-bzat8_yr
+[DEBUG]:   Remove directory and subdirectory src/main/res
+[INFO]:    Detected highest available build tools version to be 35.0.0
+stty: standard input: Inappropriate ioctl for device
+[DEBUG]:   -> running gradlew clean assembleDebug
+[DEBUG]:   	Downloading https://services.gradle.org/distributions/gradle-8.14.3-all.zip
+[DEBUG]:   	.............................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+[DEBUG]:   	Unzipping /root/.gradle/wrapper/dists/gradle-8.14.3-all/h9bud5ffjflfoe91ghcb596uv/gradle-8.14.3-all.zip to /root/.gradle/wrapper/dists/gradle-8.14.3-all/h9bud5ffjflfoe91ghcb596uv
+[DEBUG]:   	Set executable permissions for: /root/.gradle/wrapper/dists/gradle-8.14.3-all/h9bud5ffjflfoe91ghcb596uv/gradle-8.14.3/bin/gradle
+[DEBUG]:   	
+[DEBUG]:   	Welcome to Gradle 8.14.3!
+[DEBUG]:   	
+[DEBUG]:   	Here are the highlights of this release:
+[DEBUG]:   	 - Java 24 support
+[DEBUG]:   	 - GraalVM Native Image toolchain selection
+[DEBUG]:   	 - Enhancements to test reporting
+[DEBUG]:   	 - Build Authoring improvements
+[DEBUG]:   	
+[DEBUG]:   	For more details see https://docs.gradle.org/8.14.3/release-notes.html
+[DEBUG]:   	
+[DEBUG]:   	Starting a Gradle Daemon (subsequent builds will be faster)
+[DEBUG]:   	
+[DEBUG]:   	FAILURE: Build failed with an exception.
+[DEBUG]:   	
+[DEBUG]:   	* What went wrong:
+[DEBUG]:   	A problem occurred configuring root project 'app'.
+[DEBUG]:   	> Could not resolve all artifacts for configuration 'classpath'.
+[DEBUG]:   	   > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:2.1.20.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:gradle-settings-api:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:aaptcompiler:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder-model:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:gradle-api:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0 > com.android.tools.build:manifest-merger:31.11.0
+[DEBUG]:   	      > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:2.1.20.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.1.20/kotlin-stdlib-2.1.20.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.1.20/kotlin-stdlib-2.1.20.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve org.apache.httpcomponents:httpmime:4.5.6.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdklib:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.analytics-library:crash:31.11.0
+[DEBUG]:   	      > Could not resolve org.apache.httpcomponents:httpmime:4.5.6.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpmime/4.5.6/httpmime-4.5.6.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpmime/4.5.6/httpmime-4.5.6.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve commons-io:commons-io:2.16.1.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > androidx.databinding:databinding-compiler-common:8.11.0
+[DEBUG]:   	      > Could not resolve commons-io:commons-io:2.16.1.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/commons-io/commons-io/2.16.1/commons-io-2.16.1.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/commons-io/commons-io/2.16.1/commons-io-2.16.1.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve org.ow2.asm:asm:9.7.1.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.lint:lint-typedef-remover:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:gradle-api:8.11.0
+[DEBUG]:   	      > Could not resolve org.ow2.asm:asm:9.7.1.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.7.1/asm-9.7.1.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.7.1/asm-9.7.1.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve org.ow2.asm:asm-analysis:9.7.1.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0
+[DEBUG]:   	      > Could not resolve org.ow2.asm:asm-analysis:9.7.1.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/org/ow2/asm/asm-analysis/9.7.1/asm-analysis-9.7.1.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/org/ow2/asm/asm-analysis/9.7.1/asm-analysis-9.7.1.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve org.ow2.asm:asm-commons:9.7.1.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0
+[DEBUG]:   	      > Could not resolve org.ow2.asm:asm-commons:9.7.1.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/org/ow2/asm/asm-commons/9.7.1/asm-commons-9.7.1.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/org/ow2/asm/asm-commons/9.7.1/asm-commons-9.7.1.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve org.ow2.asm:asm-util:9.7.1.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0
+[DEBUG]:   	      > Could not resolve org.ow2.asm:asm-util:9.7.1.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/org/ow2/asm/asm-util/9.7.1/asm-util-9.7.1.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/org/ow2/asm/asm-util/9.7.1/asm-util-9.7.1.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve org.bouncycastle:bcpkix-jdk18on:1.79.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0 > com.android.tools.build:apkzlib:8.11.0
+[DEBUG]:   	      > Could not resolve org.bouncycastle:bcpkix-jdk18on:1.79.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/org/bouncycastle/bcpkix-jdk18on/1.79/bcpkix-jdk18on-1.79.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/org/bouncycastle/bcpkix-jdk18on/1.79/bcpkix-jdk18on-1.79.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve org.glassfish.jaxb:jaxb-runtime:2.3.2.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdklib:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:repository:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > androidx.databinding:databinding-compiler-common:8.11.0
+[DEBUG]:   	      > Could not resolve org.glassfish.jaxb:jaxb-runtime:2.3.2.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/org/glassfish/jaxb/jaxb-runtime/2.3.2/jaxb-runtime-2.3.2.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/org/glassfish/jaxb/jaxb-runtime/2.3.2/jaxb-runtime-2.3.2.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve net.sf.jopt-simple:jopt-simple:4.9.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0
+[DEBUG]:   	      > Could not resolve net.sf.jopt-simple:jopt-simple:4.9.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/net/sf/jopt-simple/jopt-simple/4.9/jopt-simple-4.9.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/net/sf/jopt-simple/jopt-simple/4.9/jopt-simple-4.9.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve com.squareup:javapoet:1.10.0.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > androidx.databinding:databinding-compiler-common:8.11.0
+[DEBUG]:   	      > Could not resolve com.squareup:javapoet:1.10.0.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/com/squareup/javapoet/1.10.0/javapoet-1.10.0.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/com/squareup/javapoet/1.10.0/javapoet-1.10.0.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve com.google.protobuf:protobuf-java:3.25.5.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.ddms:ddmlib:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:aapt2-proto:8.11.0-12782657
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:aaptcompiler:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-device-provider-ddmlib-proto:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-device-provider-gradle-proto:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-device-provider-profile-proto:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-host-additional-test-output-proto:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-host-coverage-proto:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-host-emulator-control-proto:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-host-logcat-proto:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-host-apk-installer-proto:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.analytics-library:shared:31.11.0 > com.android.tools.analytics-library:protos:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0 > com.android.tools.analytics-library:tracker:31.11.0
+[DEBUG]:   	      > Could not resolve com.google.protobuf:protobuf-java:3.25.5.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-java/3.25.5/protobuf-java-3.25.5.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-java/3.25.5/protobuf-java-3.25.5.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve com.google.protobuf:protobuf-java-util:3.25.5.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0
+[DEBUG]:   	      > Could not resolve com.google.protobuf:protobuf-java-util:3.25.5.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-java-util/3.25.5/protobuf-java-util-3.25.5.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-java-util/3.25.5/protobuf-java-util-3.25.5.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve com.google.code.gson:gson:2.11.0.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdklib:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.analytics-library:shared:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > androidx.databinding:databinding-compiler-common:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0 > com.android.tools.build:manifest-merger:31.11.0
+[DEBUG]:   	      > Could not resolve com.google.code.gson:gson:2.11.0.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.11.0/gson-2.11.0.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.11.0/gson-2.11.0.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve io.grpc:grpc-core:1.69.1.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.11.0
+[DEBUG]:   	      > Could not resolve io.grpc:grpc-core:1.69.1.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/io/grpc/grpc-core/1.69.1/grpc-core-1.69.1.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/io/grpc/grpc-core/1.69.1/grpc-core-1.69.1.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve io.grpc:grpc-netty:1.69.1.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.11.0
+[DEBUG]:   	      > Could not resolve io.grpc:grpc-netty:1.69.1.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/io/grpc/grpc-netty/1.69.1/grpc-netty-1.69.1.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/io/grpc/grpc-netty/1.69.1/grpc-netty-1.69.1.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve io.grpc:grpc-protobuf:1.69.1.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.11.0
+[DEBUG]:   	      > Could not resolve io.grpc:grpc-protobuf:1.69.1.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/io/grpc/grpc-protobuf/1.69.1/grpc-protobuf-1.69.1.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/io/grpc/grpc-protobuf/1.69.1/grpc-protobuf-1.69.1.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve io.grpc:grpc-stub:1.69.1.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.11.0
+[DEBUG]:   	      > Could not resolve io.grpc:grpc-stub:1.69.1.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/io/grpc/grpc-stub/1.69.1/grpc-stub-1.69.1.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/io/grpc/grpc-stub/1.69.1/grpc-stub-1.69.1.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve io.grpc:grpc-inprocess:1.69.1.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.11.0
+[DEBUG]:   	      > Could not resolve io.grpc:grpc-inprocess:1.69.1.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/io/grpc/grpc-inprocess/1.69.1/grpc-inprocess-1.69.1.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/io/grpc/grpc-inprocess/1.69.1/grpc-inprocess-1.69.1.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve com.google.crypto.tink:tink:1.7.0.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0
+[DEBUG]:   	      > Could not resolve com.google.crypto.tink:tink:1.7.0.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/crypto/tink/tink/1.7.0/tink-1.7.0.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/crypto/tink/tink/1.7.0/tink-1.7.0.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve com.google.flatbuffers:flatbuffers-java:1.12.0.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0
+[DEBUG]:   	      > Could not resolve com.google.flatbuffers:flatbuffers-java:1.12.0.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/flatbuffers/flatbuffers-java/1.12.0/flatbuffers-java-1.12.0.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/flatbuffers/flatbuffers-java/1.12.0/flatbuffers-java-1.12.0.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve org.tensorflow:tensorflow-lite-metadata:0.2.0.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0
+[DEBUG]:   	      > Could not resolve org.tensorflow:tensorflow-lite-metadata:0.2.0.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/org/tensorflow/tensorflow-lite-metadata/0.2.0/tensorflow-lite-metadata-0.2.0.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/org/tensorflow/tensorflow-lite-metadata/0.2.0/tensorflow-lite-metadata-0.2.0.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve com.google.guava:guava:33.3.1-jre.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:aaptcompiler:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.analytics-library:crash:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.analytics-library:shared:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.lint:lint-typedef-remover:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > androidx.databinding:databinding-compiler-common:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder-test-api:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:gradle-api:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0 > com.android.tools:common:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0 > com.android.tools.analytics-library:tracker:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0 > com.android.tools.build:apkzlib:8.11.0
+[DEBUG]:   	      > Could not resolve com.google.guava:guava:33.3.1-jre.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/guava/guava/33.3.1-jre/guava-33.3.1-jre.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/guava/guava/33.3.1-jre/guava-33.3.1-jre.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve javax.inject:javax.inject:1.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:bundletool:1.18.1
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0
+[DEBUG]:   	      > Could not resolve javax.inject:javax.inject:1.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/javax/inject/javax.inject/1/javax.inject-1.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/javax/inject/javax.inject/1/javax.inject-1.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve net.sf.kxml:kxml2:2.3.0.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.ddms:ddmlib:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.lint:lint-model:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.layoutlib:layoutlib-api:31.11.0
+[DEBUG]:   	      > Could not resolve net.sf.kxml:kxml2:2.3.0.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/net/sf/kxml/kxml2/2.3.0/kxml2-2.3.0.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/net/sf/kxml/kxml2/2.3.0/kxml2-2.3.0.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve org.apache.commons:commons-compress:1.21.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdklib:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:repository:31.11.0
+[DEBUG]:   	      > Could not resolve org.apache.commons:commons-compress:1.21.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/org/apache/commons/commons-compress/1.21/commons-compress-1.21.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/org/apache/commons/commons-compress/1.21/commons-compress-1.21.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve org.bouncycastle:bcprov-jdk18on:1.79.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0 > com.android.tools.build:apkzlib:8.11.0
+[DEBUG]:   	      > Could not resolve org.bouncycastle:bcprov-jdk18on:1.79.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/org/bouncycastle/bcprov-jdk18on/1.79/bcprov-jdk18on-1.79.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/org/bouncycastle/bcprov-jdk18on/1.79/bcprov-jdk18on-1.79.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve org.jetbrains.kotlin:kotlin-reflect:2.1.20.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0
+[DEBUG]:   	      > Could not resolve org.jetbrains.kotlin:kotlin-reflect:2.1.20.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-reflect/2.1.20/kotlin-reflect-2.1.20.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-reflect/2.1.20/kotlin-reflect-2.1.20.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.1.20.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:repository:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.analytics-library:shared:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.lint:lint-model:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > androidx.databinding:databinding-compiler-common:8.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-host-emulator-control-proto:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0 > com.android.tools:common:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0 > com.android.tools.analytics-library:tracker:31.11.0
+[DEBUG]:   	      > Could not resolve org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.1.20.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/2.1.20/kotlin-stdlib-jdk8-2.1.20.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/2.1.20/kotlin-stdlib-jdk8-2.1.20.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve org.apache.httpcomponents:httpcore:4.4.16.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdklib:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.analytics-library:crash:31.11.0
+[DEBUG]:   	      > Could not resolve org.apache.httpcomponents:httpcore:4.4.16.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve com.google.jimfs:jimfs:1.1.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:repository:31.11.0
+[DEBUG]:   	      > Could not resolve com.google.jimfs:jimfs:1.1.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/jimfs/jimfs/1.1/jimfs-1.1.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/jimfs/jimfs/1.1/jimfs-1.1.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve com.sun.activation:javax.activation:1.2.0.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:repository:31.11.0
+[DEBUG]:   	      > Could not resolve com.sun.activation:javax.activation:1.2.0.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/com/sun/activation/javax.activation/1.2.0/javax.activation-1.2.0.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/com/sun/activation/javax.activation/1.2.0/javax.activation-1.2.0.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve org.jetbrains:annotations:23.0.0.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.ddms:ddmlib:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.layoutlib:layoutlib-api:31.11.0
+[DEBUG]:   	      > Could not resolve org.jetbrains:annotations:23.0.0.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/annotations/23.0.0/annotations-23.0.0.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/annotations/23.0.0/annotations-23.0.0.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve org.apache.httpcomponents:httpclient:4.5.14.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.analytics-library:crash:31.11.0
+[DEBUG]:   	      > Could not resolve org.apache.httpcomponents:httpclient:4.5.14.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpclient/4.5.14/httpclient-4.5.14.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpclient/4.5.14/httpclient-4.5.14.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve net.java.dev.jna:jna-platform:5.6.0.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.analytics-library:shared:31.11.0
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0 > com.android.tools:common:31.11.0
+[DEBUG]:   	      > Could not resolve net.java.dev.jna:jna-platform:5.6.0.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/net/java/dev/jna/jna-platform/5.6.0/jna-platform-5.6.0.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/net/java/dev/jna/jna-platform/5.6.0/jna-platform-5.6.0.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve com.googlecode.juniversalchardet:juniversalchardet:1.0.3.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > androidx.databinding:databinding-compiler-common:8.11.0
+[DEBUG]:   	      > Could not resolve com.googlecode.juniversalchardet:juniversalchardet:1.0.3.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/com/googlecode/juniversalchardet/juniversalchardet/1.0.3/juniversalchardet-1.0.3.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/com/googlecode/juniversalchardet/juniversalchardet/1.0.3/juniversalchardet-1.0.3.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve javax.annotation:javax.annotation-api:1.3.2.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.11.0
+[DEBUG]:   	      > Could not resolve javax.annotation:javax.annotation-api:1.3.2.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve com.google.auto.value:auto-value-annotations:1.6.2.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:bundletool:1.18.1
+[DEBUG]:   	      > Could not resolve com.google.auto.value:auto-value-annotations:1.6.2.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/auto/value/auto-value-annotations/1.6.2/auto-value-annotations-1.6.2.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/auto/value/auto-value-annotations/1.6.2/auto-value-annotations-1.6.2.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve com.google.errorprone:error_prone_annotations:2.3.1.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:bundletool:1.18.1
+[DEBUG]:   	      > Could not resolve com.google.errorprone:error_prone_annotations:2.3.1.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.3.1/error_prone_annotations-2.3.1.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.3.1/error_prone_annotations-2.3.1.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve com.google.dagger:dagger:2.28.3.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:bundletool:1.18.1
+[DEBUG]:   	      > Could not resolve com.google.dagger:dagger:2.28.3.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/dagger/dagger/2.28.3/dagger-2.28.3.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/dagger/dagger/2.28.3/dagger-2.28.3.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve org.bitbucket.b_c:jose4j:0.9.5.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:bundletool:1.18.1
+[DEBUG]:   	      > Could not resolve org.bitbucket.b_c:jose4j:0.9.5.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/org/bitbucket/b_c/jose4j/0.9.5/jose4j-0.9.5.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/org/bitbucket/b_c/jose4j/0.9.5/jose4j-0.9.5.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve org.slf4j:slf4j-api:1.7.30.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:bundletool:1.18.1
+[DEBUG]:   	      > Could not resolve org.slf4j:slf4j-api:1.7.30.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve org.jdom:jdom2:2.0.6.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build.jetifier:jetifier-processor:1.0.0-beta10
+[DEBUG]:   	      > Could not resolve org.jdom:jdom2:2.0.6.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/org/jdom/jdom2/2.0.6/jdom2-2.0.6.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/org/jdom/jdom2/2.0.6/jdom2-2.0.6.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve com.squareup:javawriter:2.5.0.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0
+[DEBUG]:   	      > Could not resolve com.squareup:javawriter:2.5.0.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/com/squareup/javawriter/2.5.0/javawriter-2.5.0.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/com/squareup/javawriter/2.5.0/javawriter-2.5.0.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	   > Could not resolve com.google.code.findbugs:jsr305:3.0.2.
+[DEBUG]:   	     Required by:
+[DEBUG]:   	         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0 > com.android.tools.build:apkzlib:8.11.0
+[DEBUG]:   	      > Could not resolve com.google.code.findbugs:jsr305:3.0.2.
+[DEBUG]:   	         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.pom'.
+[DEBUG]:   	            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.pom'. Received status code 429 from server: Too Many Requests
+[DEBUG]:   	> There are 9 more failures with identical causes.
+[DEBUG]:   	
+[DEBUG]:   	* Try:
+[DEBUG]:   	> Run with --stacktrace option to get the stack trace.
+[DEBUG]:   	> Run with --info or --debug option to get more log output.
+[DEBUG]:   	> Run with --scan to get full insights.
+[DEBUG]:   	> Get more help at https://help.gradle.org.
+[DEBUG]:   	
+[DEBUG]:   	BUILD FAILED in 1m 8s
+Exception in thread background thread for pid 421:
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/threading.py", line 1082, in _bootstrap_inner
+    self._context.run(self.run)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/lib/python3.14/threading.py", line 1024, in run
+    self._target(*self._args, **self._kwargs)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/.venv/lib/python3.14/site-packages/sh/__init__.py", line 1709, in wrap
+    fn(*rgs, **kwargs)
+    ~~^^^^^^^^^^^^^^^^
+  File "/home/user/.venv/lib/python3.14/site-packages/sh/__init__.py", line 2720, in background_thread
+    handle_exit_code(exit_code)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/user/.venv/lib/python3.14/site-packages/sh/__init__.py", line 2411, in fn
+    return self.command.handle_command_exit_code(exit_code)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/user/.venv/lib/python3.14/site-packages/sh/__init__.py", line 820, in handle_command_exit_code
+    raise exc
+sh.ErrorReturnCode_1: 
+
+  RAN: /__w/desktop-keeper/desktop-keeper/.buildozer/android/platform/build-arm64-v8a/dists/app/gradlew clean assembleDebug
+
+  STDOUT:
+Downloading https://services.gradle.org/distributions/gradle-8.14.3-all.zip
+.............................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+Unzipping /root/.gradle/wrapper/dists/gradle-8.14.3-all/h9bud5ffjflfoe91ghcb596uv/gradle-8.14.3-all.zip to /root/.gradle/wrapper/dists/gradle-8.14.3-all/h9bud5ffjflfoe91ghcb596uv
+Set executable permissions for: /root/.gradle/wrapper/dists/gradle-8.14.3-all/h9bud5ffjflfoe91ghcb596uv/gradle-8.14.3/bin/gradle
+
+Welcome to Gradle 8.14.3!
+
+Here are the highlights of this release:
+ - Java 24 support
+ - GraalVM Native Image toolchain selection
+ - Enhancements to test reporting
+ - Build Authoring improvements
+
+For more details see https://docs.gradle.org/8.14.3/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+A problem occurred configuring root project 'app'.
+> Could not resolve all artifacts for configuration 'classpath'.
+   > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:2.1.20.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:gradle-settings-api:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:aaptcompiler:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder-model:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:gradle-api:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0 > com.android.tools.build:manifest-merger:31.11.0
+      > Could not resolve org.jetbrains.kotlin:kotlin-stdlib:2.1.20.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.1.20/kotlin-stdlib-2.1.20.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.1.20/kotlin-stdlib-2.1.20.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.apache.httpcomponents:httpmime:4.5.6.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdklib:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.analytics-library:crash:31.11.0
+      > Could not resolve org.apache.httpcomponents:httpmime:4.5.6.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpmime/4.5.6/httpmime-4.5.6.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpmime/4.5.6/httpmime-4.5.6.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve commons-io:commons-io:2.16.1.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > androidx.databinding:databinding-compiler-common:8.11.0
+      > Could not resolve commons-io:commons-io:2.16.1.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/commons-io/commons-io/2.16.1/commons-io-2.16.1.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/commons-io/commons-io/2.16.1/commons-io-2.16.1.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.ow2.asm:asm:9.7.1.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.lint:lint-typedef-remover:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:gradle-api:8.11.0
+      > Could not resolve org.ow2.asm:asm:9.7.1.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.7.1/asm-9.7.1.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.7.1/asm-9.7.1.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.ow2.asm:asm-analysis:9.7.1.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0
+      > Could not resolve org.ow2.asm:asm-analysis:9.7.1.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/ow2/asm/asm-analysis/9.7.1/asm-analysis-9.7.1.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/ow2/asm/asm-analysis/9.7.1/asm-analysis-9.7.1.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.ow2.asm:asm-commons:9.7.1.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0
+      > Could not resolve org.ow2.asm:asm-commons:9.7.1.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/ow2/asm/asm-commons/9.7.1/asm-commons-9.7.1.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/ow2/asm/asm-commons/9.7.1/asm-commons-9.7.1.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.ow2.asm:asm-util:9.7.1.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0
+      > Could not resolve org.ow2.asm:asm-util:9.7.1.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/ow2/asm/asm-util/9.7.1/asm-util-9.7.1.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/ow2/asm/asm-util/9.7.1/asm-util-9.7.1.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.bouncycastle:bcpkix-jdk18on:1.79.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0 > com.android.tools.build:apkzlib:8.11.0
+      > Could not resolve org.bouncycastle:bcpkix-jdk18on:1.79.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/bouncycastle/bcpkix-jdk18on/1.79/bcpkix-jdk18on-1.79.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/bouncycastle/bcpkix-jdk18on/1.79/bcpkix-jdk18on-1.79.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.glassfish.jaxb:jaxb-runtime:2.3.2.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdklib:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:repository:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > androidx.databinding:databinding-compiler-common:8.11.0
+      > Could not resolve org.glassfish.jaxb:jaxb-runtime:2.3.2.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/glassfish/jaxb/jaxb-runtime/2.3.2/jaxb-runtime-2.3.2.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/glassfish/jaxb/jaxb-runtime/2.3.2/jaxb-runtime-2.3.2.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve net.sf.jopt-simple:jopt-simple:4.9.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0
+      > Could not resolve net.sf.jopt-simple:jopt-simple:4.9.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/net/sf/jopt-simple/jopt-simple/4.9/jopt-simple-4.9.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/net/sf/jopt-simple/jopt-simple/4.9/jopt-simple-4.9.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.squareup:javapoet:1.10.0.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > androidx.databinding:databinding-compiler-common:8.11.0
+      > Could not resolve com.squareup:javapoet:1.10.0.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/squareup/javapoet/1.10.0/javapoet-1.10.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/squareup/javapoet/1.10.0/javapoet-1.10.0.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.google.protobuf:protobuf-java:3.25.5.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.ddms:ddmlib:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:aapt2-proto:8.11.0-12782657
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:aaptcompiler:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-device-provider-ddmlib-proto:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-device-provider-gradle-proto:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-device-provider-profile-proto:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-host-additional-test-output-proto:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-host-coverage-proto:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-host-emulator-control-proto:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-host-logcat-proto:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-host-apk-installer-proto:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.analytics-library:shared:31.11.0 > com.android.tools.analytics-library:protos:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0 > com.android.tools.analytics-library:tracker:31.11.0
+      > Could not resolve com.google.protobuf:protobuf-java:3.25.5.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-java/3.25.5/protobuf-java-3.25.5.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-java/3.25.5/protobuf-java-3.25.5.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.google.protobuf:protobuf-java-util:3.25.5.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0
+      > Could not resolve com.google.protobuf:protobuf-java-util:3.25.5.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-java-util/3.25.5/protobuf-java-util-3.25.5.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-java-util/3.25.5/protobuf-java-util-3.25.5.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.google.code.gson:gson:2.11.0.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdklib:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.analytics-library:shared:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > androidx.databinding:databinding-compiler-common:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0 > com.android.tools.build:manifest-merger:31.11.0
+      > Could not resolve com.google.code.gson:gson:2.11.0.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.11.0/gson-2.11.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.11.0/gson-2.11.0.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve io.grpc:grpc-core:1.69.1.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.11.0
+      > Could not resolve io.grpc:grpc-core:1.69.1.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/io/grpc/grpc-core/1.69.1/grpc-core-1.69.1.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/io/grpc/grpc-core/1.69.1/grpc-core-1.69.1.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve io.grpc:grpc-netty:1.69.1.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.11.0
+      > Could not resolve io.grpc:grpc-netty:1.69.1.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/io/grpc/grpc-netty/1.69.1/grpc-netty-1.69.1.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/io/grpc/grpc-netty/1.69.1/grpc-netty-1.69.1.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve io.grpc:grpc-protobuf:1.69.1.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.11.0
+      > Could not resolve io.grpc:grpc-protobuf:1.69.1.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/io/grpc/grpc-protobuf/1.69.1/grpc-protobuf-1.69.1.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/io/grpc/grpc-protobuf/1.69.1/grpc-protobuf-1.69.1.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve io.grpc:grpc-stub:1.69.1.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.11.0
+      > Could not resolve io.grpc:grpc-stub:1.69.1.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/io/grpc/grpc-stub/1.69.1/grpc-stub-1.69.1.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/io/grpc/grpc-stub/1.69.1/grpc-stub-1.69.1.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve io.grpc:grpc-inprocess:1.69.1.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.11.0
+      > Could not resolve io.grpc:grpc-inprocess:1.69.1.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/io/grpc/grpc-inprocess/1.69.1/grpc-inprocess-1.69.1.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/io/grpc/grpc-inprocess/1.69.1/grpc-inprocess-1.69.1.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.google.crypto.tink:tink:1.7.0.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0
+      > Could not resolve com.google.crypto.tink:tink:1.7.0.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/crypto/tink/tink/1.7.0/tink-1.7.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/crypto/tink/tink/1.7.0/tink-1.7.0.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.google.flatbuffers:flatbuffers-java:1.12.0.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0
+      > Could not resolve com.google.flatbuffers:flatbuffers-java:1.12.0.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/flatbuffers/flatbuffers-java/1.12.0/flatbuffers-java-1.12.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/flatbuffers/flatbuffers-java/1.12.0/flatbuffers-java-1.12.0.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.tensorflow:tensorflow-lite-metadata:0.2.0.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0
+      > Could not resolve org.tensorflow:tensorflow-lite-metadata:0.2.0.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/tensorflow/tensorflow-lite-metadata/0.2.0/tensorflow-lite-metadata-0.2.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/tensorflow/tensorflow-lite-metadata/0.2.0/tensorflow-lite-metadata-0.2.0.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.google.guava:guava:33.3.1-jre.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:aaptcompiler:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.analytics-library:crash:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.analytics-library:shared:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.lint:lint-typedef-remover:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > androidx.databinding:databinding-compiler-common:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder-test-api:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:gradle-api:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0 > com.android.tools:common:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0 > com.android.tools.analytics-library:tracker:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0 > com.android.tools.build:apkzlib:8.11.0
+      > Could not resolve com.google.guava:guava:33.3.1-jre.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/guava/guava/33.3.1-jre/guava-33.3.1-jre.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/guava/guava/33.3.1-jre/guava-33.3.1-jre.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve javax.inject:javax.inject:1.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:bundletool:1.18.1
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0
+      > Could not resolve javax.inject:javax.inject:1.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/javax/inject/javax.inject/1/javax.inject-1.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/javax/inject/javax.inject/1/javax.inject-1.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve net.sf.kxml:kxml2:2.3.0.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.ddms:ddmlib:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.lint:lint-model:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.layoutlib:layoutlib-api:31.11.0
+      > Could not resolve net.sf.kxml:kxml2:2.3.0.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/net/sf/kxml/kxml2/2.3.0/kxml2-2.3.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/net/sf/kxml/kxml2/2.3.0/kxml2-2.3.0.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.apache.commons:commons-compress:1.21.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdklib:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:repository:31.11.0
+      > Could not resolve org.apache.commons:commons-compress:1.21.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/apache/commons/commons-compress/1.21/commons-compress-1.21.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/apache/commons/commons-compress/1.21/commons-compress-1.21.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.bouncycastle:bcprov-jdk18on:1.79.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0 > com.android.tools.build:apkzlib:8.11.0
+      > Could not resolve org.bouncycastle:bcprov-jdk18on:1.79.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/bouncycastle/bcprov-jdk18on/1.79/bcprov-jdk18on-1.79.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/bouncycastle/bcprov-jdk18on/1.79/bcprov-jdk18on-1.79.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.jetbrains.kotlin:kotlin-reflect:2.1.20.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0
+      > Could not resolve org.jetbrains.kotlin:kotlin-reflect:2.1.20.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-reflect/2.1.20/kotlin-reflect-2.1.20.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-reflect/2.1.20/kotlin-reflect-2.1.20.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.1.20.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:repository:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.analytics-library:shared:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.lint:lint-model:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > androidx.databinding:databinding-compiler-common:8.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-host-emulator-control-proto:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0 > com.android.tools:common:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0 > com.android.tools.analytics-library:tracker:31.11.0
+      > Could not resolve org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.1.20.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/2.1.20/kotlin-stdlib-jdk8-2.1.20.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib-jdk8/2.1.20/kotlin-stdlib-jdk8-2.1.20.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.apache.httpcomponents:httpcore:4.4.16.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdklib:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.analytics-library:crash:31.11.0
+      > Could not resolve org.apache.httpcomponents:httpcore:4.4.16.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.google.jimfs:jimfs:1.1.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:repository:31.11.0
+      > Could not resolve com.google.jimfs:jimfs:1.1.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/jimfs/jimfs/1.1/jimfs-1.1.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/jimfs/jimfs/1.1/jimfs-1.1.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.sun.activation:javax.activation:1.2.0.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:repository:31.11.0
+      > Could not resolve com.sun.activation:javax.activation:1.2.0.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/sun/activation/javax.activation/1.2.0/javax.activation-1.2.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/sun/activation/javax.activation/1.2.0/javax.activation-1.2.0.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.jetbrains:annotations:23.0.0.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.ddms:ddmlib:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.layoutlib:layoutlib-api:31.11.0
+      > Could not resolve org.jetbrains:annotations:23.0.0.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/jetbrains/annotations/23.0.0/annotations-23.0.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/jetbrains/annotations/23.0.0/annotations-23.0.0.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.apache.httpcomponents:httpclient:4.5.14.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.analytics-library:crash:31.11.0
+      > Could not resolve org.apache.httpcomponents:httpclient:4.5.14.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpclient/4.5.14/httpclient-4.5.14.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/apache/httpcomponents/httpclient/4.5.14/httpclient-4.5.14.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve net.java.dev.jna:jna-platform:5.6.0.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.analytics-library:shared:31.11.0
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools:sdk-common:31.11.0 > com.android.tools:common:31.11.0
+      > Could not resolve net.java.dev.jna:jna-platform:5.6.0.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/net/java/dev/jna/jna-platform/5.6.0/jna-platform-5.6.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/net/java/dev/jna/jna-platform/5.6.0/jna-platform-5.6.0.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.googlecode.juniversalchardet:juniversalchardet:1.0.3.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0 > androidx.databinding:databinding-compiler-common:8.11.0
+      > Could not resolve com.googlecode.juniversalchardet:juniversalchardet:1.0.3.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/googlecode/juniversalchardet/juniversalchardet/1.0.3/juniversalchardet-1.0.3.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/googlecode/juniversalchardet/juniversalchardet/1.0.3/juniversalchardet-1.0.3.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve javax.annotation:javax.annotation-api:1.3.2.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.utp:android-test-plugin-result-listener-gradle-proto:31.11.0
+      > Could not resolve javax.annotation:javax.annotation-api:1.3.2.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.google.auto.value:auto-value-annotations:1.6.2.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:bundletool:1.18.1
+      > Could not resolve com.google.auto.value:auto-value-annotations:1.6.2.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/auto/value/auto-value-annotations/1.6.2/auto-value-annotations-1.6.2.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/auto/value/auto-value-annotations/1.6.2/auto-value-annotations-1.6.2.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.google.errorprone:error_prone_annotations:2.3.1.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:bundletool:1.18.1
+      > Could not resolve com.google.errorprone:error_prone_annotations:2.3.1.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.3.1/error_prone_annotations-2.3.1.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.3.1/error_prone_annotations-2.3.1.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.google.dagger:dagger:2.28.3.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:bundletool:1.18.1
+      > Could not resolve com.google.dagger:dagger:2.28.3.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/dagger/dagger/2.28.3/dagger-2.28.3.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/dagger/dagger/2.28.3/dagger-2.28.3.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.bitbucket.b_c:jose4j:0.9.5.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:bundletool:1.18.1
+      > Could not resolve org.bitbucket.b_c:jose4j:0.9.5.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/bitbucket/b_c/jose4j/0.9.5/jose4j-0.9.5.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/bitbucket/b_c/jose4j/0.9.5/jose4j-0.9.5.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.slf4j:slf4j-api:1.7.30.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:bundletool:1.18.1
+      > Could not resolve org.slf4j:slf4j-api:1.7.30.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve org.jdom:jdom2:2.0.6.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build.jetifier:jetifier-processor:1.0.0-beta10
+      > Could not resolve org.jdom:jdom2:2.0.6.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/org/jdom/jdom2/2.0.6/jdom2-2.0.6.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/org/jdom/jdom2/2.0.6/jdom2-2.0.6.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.squareup:javawriter:2.5.0.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0
+      > Could not resolve com.squareup:javawriter:2.5.0.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/squareup/javawriter/2.5.0/javawriter-2.5.0.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/squareup/javawriter/2.5.0/javawriter-2.5.0.pom'. Received status code 429 from server: Too Many Requests
+   > Could not resolve com.google.code.findbugs:jsr305:3.0.2.
+     Required by:
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0 > com.android.tools.build:apkzlib:8.11.0
+      > Could not resolve com.google.code.findbugs:jsr305:3.0.2.
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.pom'.
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.pom'. Received status code 429 from server: Too Many Requests
+> There are 9 more failures with identical causes.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1m 8s
+
+
+  STDERR:
+
+[INFO]:    STDOUT (last 20 lines of 377):
+	     Required by:	
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0	
+      > Could not resolve com.squareup:javawriter:2.5.0.	
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/squareup/javawriter/2.5.0/javawriter-2.5.0.pom'.	
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/squareup/javawriter/2.5.0/javawriter-2.5.0.pom'. Received status code 429 from server: Too Many Requests	
+   > Could not resolve com.google.code.findbugs:jsr305:3.0.2.	
+     Required by:	
+         root project : > com.android.tools.build:gradle:8.11.0 > com.android.tools.build:builder:8.11.0 > com.android.tools.build:apkzlib:8.11.0	
+      > Could not resolve com.google.code.findbugs:jsr305:3.0.2.	
+         > Could not get resource 'https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.pom'.	
+            > Could not GET 'https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.pom'. Received status code 429 from server: Too Many Requests	
+> There are 9 more failures with identical causes.	
+	
+* Try:	
+> Run with --stacktrace option to get the stack trace.	
+> Run with --info or --debug option to get more log output.	
+> Run with --scan to get full insights.	
+> Get more help at https://help.gradle.org.	
+	
+BUILD FAILED in 1m 8s
+[INFO]:    STDERR:
+	
+No setup.py/pyproject.toml used, copying full private data into .apk.
+Applying Java source code patches...
+Applying patch: src/patches/SDLActivity.java.patch
+Warning: failed to apply patch (exit code 1), assuming it is already applied:  src/patches/SDLActivity.java.patch
+Applying patch: src/patches/SDLSurface.java.patch
+Warning: failed to apply patch (exit code 1), assuming it is already applied:  src/patches/SDLSurface.java.patch
+[INFO]:    ENV:
+export GITHUB_WORKSPACE='/__w/desktop-keeper/desktop-keeper'
+export HOSTNAME='5c4034b1eb4c'
+export LANGUAGE='en_US.UTF-8'
+export GITHUB_PATH='/__w/_temp/_runner_file_commands/add_path_62b7d74c-c227-4a41-b141-a43c7afe9207'
+export GITHUB_ACTION='__run_4'
+export GITHUB_RUN_NUMBER='16'
+export RUNNER_NAME='GitHub Actions 1000000015'
+export GITHUB_REPOSITORY_OWNER_ID='46792239'
+export GITHUB_TRIGGERING_ACTOR='J4Kee'
+export GITHUB_REF_TYPE='branch'
+export PWD='/__w/desktop-keeper/desktop-keeper'
+export GITHUB_ARTIFACTS_LIST='/__w/_temp/_runner_file_commands/artifacts_list_62b7d74c-c227-4a41-b141-a43c7afe9207'
+export GITHUB_REPOSITORY_ID='1502869368'
+export GITHUB_ACTIONS='true'
+export GITHUB_SHA='d9787d30ba2242dc8fb0372f417756adeadc32d3'
+export GITHUB_WORKFLOW_REF='J4Kee/desktop-keeper/.github/workflows/build-apk.yml@refs/heads/main'
+export RUNNER_ENVIRONMENT='github-hosted'
+export GITHUB_REF='refs/heads/main'
+export RUNNER_OS='Linux'
+export GITHUB_REF_PROTECTED='false'
+export WORK_DIR='/home/user/hostcwd'
+export HOME='/github/home'
+export GITHUB_API_URL='https://api.github.com'
+export LANG='en_US.UTF-8'
+export RUNNER_ARCH='X64'
+export VIRTUAL_ENV='/home/user/.venv'
+export RUNNER_TEMP='/__w/_temp'
+export GITHUB_STATE='/__w/_temp/_runner_file_commands/save_state_62b7d74c-c227-4a41-b141-a43c7afe9207'
+export GITHUB_ENV='/__w/_temp/_runner_file_commands/set_env_62b7d74c-c227-4a41-b141-a43c7afe9207'
+export GITHUB_EVENT_PATH='/github/workflow/event.json'
+export GITHUB_EVENT_NAME='push'
+export GITHUB_RUN_ID='50464286797'
+export GITHUB_STEP_SUMMARY='/__w/_temp/_runner_file_commands/step_summary_62b7d74c-c227-4a41-b141-a43c7afe9207'
+export GITHUB_ACTOR='J4Kee'
+export GITHUB_RUN_ATTEMPT='1'
+export GITHUB_GRAPHQL_URL='https://api.github.com/graphql'
+export HOME_DIR='/home/user'
+export USER='user'
+export GITHUB_SERVER_URL='https://github.com'
+export SHLVL='1'
+export GITHUB_ACTOR_ID='46792239'
+export ACTIONS_ORCHESTRATION_ID='485f8b77-3960-8b27-9895-ae6ab1f10f9e.build.__default'
+export RUNNER_TOOL_CACHE='/__t'
+export GITHUB_ARTIFACTS='/__w/_temp/_runner_file_commands/artifacts_62b7d74c-c227-4a41-b141-a43c7afe9207'
+export GITHUB_WORKFLOW_SHA='d9787d30ba2242dc8fb0372f417756adeadc32d3'
+export GITHUB_REF_NAME='main'
+export SRC_DIR='/home/user/src'
+export GITHUB_JOB='build'
+export GITHUB_REPOSITORY='J4Kee/desktop-keeper'
+export LC_ALL='en_US.UTF-8'
+export GITHUB_RETENTION_DAYS='90'
+export RUNNER_WORKSPACE='/__w/desktop-keeper'
+export GITHUB_ACTION_REPOSITORY=''
+export PATH='/github/home/.buildozer/android/platform/apache-ant-1.9.4/bin:/home/user/.venv/bin:/home/user/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'
+export GITHUB_BASE_REF=''
+export CI='true'
+export GITHUB_REPOSITORY_OWNER='J4Kee'
+export GITHUB_HEAD_REF=''
+export GITHUB_ACTION_REF=''
+export GITHUB_WORKFLOW='Build APK'
+export GITHUB_OUTPUT='/__w/_temp/_runner_file_commands/set_output_62b7d74c-c227-4a41-b141-a43c7afe9207'
+export _='/home/user/.venv/bin/buildozer'
+export PACKAGES_PATH='/github/home/.buildozer/android/packages'
+export ANDROIDSDK='/github/home/.buildozer/android/platform/android-sdk'
+export ANDROIDNDK='/github/home/.buildozer/android/platform/android-ndk-r28c'
+export ANDROIDAPI='34'
+export ANDROIDMINAPI='24'
+export ANDROID_NDK_HOME='/github/home/.buildozer/android/platform/android-ndk-r28c'
+export ANDROID_HOME='/github/home/.buildozer/android/platform/android-sdk'
+
+[INFO]:    COMMAND:
+cd /__w/desktop-keeper/desktop-keeper/.buildozer/android/platform/build-arm64-v8a/dists/app && /__w/desktop-keeper/desktop-keeper/.buildozer/android/platform/build-arm64-v8a/dists/app/gradlew clean assembleDebug
+
+[WARNING]: ERROR: /__w/desktop-keeper/desktop-keeper/.buildozer/android/platform/build-arm64-v8a/dists/app/gradlew failed!
+# Command failed: ('/home/user/.venv/bin/python3', '-m', 'pythonforandroid.toolchain', 'apk', '--bootstrap', 'sdl2', '--dist_name', 'app', '--name', '桌面管家', '--version', '0.3.0', '--package', 'com.desktopkeeper.app', '--minsdk', '24', '--ndk-api', '24', '--private', '/__w/desktop-keeper/desktop-keeper/.buildozer/android/app', '--permission', 'android.permission.QUERY_ALL_PACKAGES', '--permission', 'android.permission.INTERNET', '--permission', 'android.permission.PACKAGE_USAGE_STATS', '--android-entrypoint', 'org.kivy.android.PythonActivity', '--android-apptheme', '@android:style/Theme.NoTitleBar', '--orientation', 'portrait', '--window', '--enable-androidx', '--allow-backup', 'false', '--copy-libs', '--arch', 'arm64-v8a', '--color=always', '--storage-dir=/__w/desktop-keeper/desktop-keeper/.buildozer/android/platform/build-arm64-v8a', '--ndk-api=24', '--ignore-setup-py', '--debug')
+# Error code: 1
+# ENVIRONMENT:
+#     GITHUB_WORKSPACE = '/__w/desktop-keeper/desktop-keeper'
+#     HOSTNAME = '5c4034b1eb4c'
+#     LANGUAGE = 'en_US.UTF-8'
+#     GITHUB_PATH = '/__w/_temp/_runner_file_commands/add_path_62b7d74c-c227-4a41-b141-a43c7afe9207'
+#     GITHUB_ACTION = '__run_4'
+#     GITHUB_RUN_NUMBER = '16'
+#     RUNNER_NAME = 'GitHub Actions 1000000015'
+#     GITHUB_REPOSITORY_OWNER_ID = '46792239'
+#     GITHUB_TRIGGERING_ACTOR = 'J4Kee'
+#     GITHUB_REF_TYPE = 'branch'
+#     PWD = '/__w/desktop-keeper/desktop-keeper'
+#     GITHUB_ARTIFACTS_LIST = '/__w/_temp/_runner_file_commands/artifacts_list_62b7d74c-c227-4a41-b141-a43c7afe9207'
+#     GITHUB_REPOSITORY_ID = '1502869368'
+#     GITHUB_ACTIONS = 'true'
+#     GITHUB_SHA = 'd9787d30ba2242dc8fb0372f417756adeadc32d3'
+#     GITHUB_WORKFLOW_REF = 'J4Kee/desktop-keeper/.github/workflows/build-apk.yml@refs/heads/main'
+#     RUNNER_ENVIRONMENT = 'github-hosted'
+#     GITHUB_REF = 'refs/heads/main'
+#     RUNNER_OS = 'Linux'
+#     GITHUB_REF_PROTECTED = 'false'
+#     WORK_DIR = '/home/user/hostcwd'
+#     HOME = '/github/home'
+#     GITHUB_API_URL = 'https://api.github.com'
+#     LANG = 'en_US.UTF-8'
+#     RUNNER_ARCH = 'X64'
+#     VIRTUAL_ENV = '/home/user/.venv'
+#     RUNNER_TEMP = '/__w/_temp'
+#     GITHUB_STATE = '/__w/_temp/_runner_file_commands/save_state_62b7d74c-c227-4a41-b141-a43c7afe9207'
+#     GITHUB_ENV = '/__w/_temp/_runner_file_commands/set_env_62b7d74c-c227-4a41-b141-a43c7afe9207'
+#     GITHUB_EVENT_PATH = '/github/workflow/event.json'
+#     GITHUB_EVENT_NAME = 'push'
+#     GITHUB_RUN_ID = '50464286797'
+#     GITHUB_STEP_SUMMARY = '/__w/_temp/_runner_file_commands/step_summary_62b7d74c-c227-4a41-b141-a43c7afe9207'
+#     GITHUB_ACTOR = 'J4Kee'
+#     GITHUB_RUN_ATTEMPT = '1'
+#     GITHUB_GRAPHQL_URL = 'https://api.github.com/graphql'
+#     HOME_DIR = '/home/user'
+#     USER = 'user'
+#     GITHUB_SERVER_URL = 'https://github.com'
+#     SHLVL = '1'
+#     GITHUB_ACTOR_ID = '46792239'
+#     ACTIONS_ORCHESTRATION_ID = '485f8b77-3960-8b27-9895-ae6ab1f10f9e.build.__default'
+#     RUNNER_TOOL_CACHE = '/__t'
+#     GITHUB_ARTIFACTS = '/__w/_temp/_runner_file_commands/artifacts_62b7d74c-c227-4a41-b141-a43c7afe9207'
+#     GITHUB_WORKFLOW_SHA = 'd9787d30ba2242dc8fb0372f417756adeadc32d3'
+#     GITHUB_REF_NAME = 'main'
+#     SRC_DIR = '/home/user/src'
+#     GITHUB_JOB = 'build'
+#     GITHUB_REPOSITORY = 'J4Kee/desktop-keeper'
+#     LC_ALL = 'en_US.UTF-8'
+#     GITHUB_RETENTION_DAYS = '90'
+#     RUNNER_WORKSPACE = '/__w/desktop-keeper'
+#     GITHUB_ACTION_REPOSITORY = ''
+#     PATH = '/github/home/.buildozer/android/platform/apache-ant-1.9.4/bin:/home/user/.venv/bin:/home/user/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'
+#     GITHUB_BASE_REF = ''
+#     CI = 'true'
+#     GITHUB_REPOSITORY_OWNER = 'J4Kee'
+#     GITHUB_HEAD_REF = ''
+#     GITHUB_ACTION_REF = ''
+#     GITHUB_WORKFLOW = 'Build APK'
+#     GITHUB_OUTPUT = '/__w/_temp/_runner_file_commands/set_output_62b7d74c-c227-4a41-b141-a43c7afe9207'
+#     _ = '/home/user/.venv/bin/buildozer'
+#     PACKAGES_PATH = '/github/home/.buildozer/android/packages'
+#     ANDROIDSDK = '/github/home/.buildozer/android/platform/android-sdk'
+#     ANDROIDNDK = '/github/home/.buildozer/android/platform/android-ndk-r28c'
+#     ANDROIDAPI = '34'
+#     ANDROIDMINAPI = '24'
+# 
+# Buildozer failed to execute the last command
+# The error might be hidden in the log above this error
+# Please read the full log, and search for it before
+# raising an issue with buildozer itself.
+# In case of a bug report, please add a full log with log_level = 2
