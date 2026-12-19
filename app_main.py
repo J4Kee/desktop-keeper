@@ -290,14 +290,19 @@ class Avatar(FloatLayout):
 
 
 class SelectBadge(Widget):
-    """多选时图标右上角的勾选圈：未选中白底灰边空心，选中蓝色实心白勾。"""
+    """多选时图标右上角的勾选圈，按荣耀桌面多选复刻：
+    未选中=灰色半透明圆 + 白色描边（能透出底下图标），
+    选中=蓝色实心圆 + 白色描边 + 白色对勾。"""
+    _UNSELECTED_FILL = (0.35, 0.35, 0.35, 0.55)
+    _WHITE_BORDER = (1, 1, 1, 1)
+
     def __init__(self, selected=False, **kwargs):
         super().__init__(**kwargs)
         with self.canvas:
-            self._fill = Color(1, 1, 1, 1)
+            self._fill = Color(*self._UNSELECTED_FILL)
             self._ellipse = Ellipse()
-            self._line_color = Color(*SUB)
-            self._line = Line(width=dp(2))
+            self._line_color = Color(*self._WHITE_BORDER)
+            self._line = Line(width=dp(1.5))
         self._check = Label(text="✓", color=WHITE, bold=True,
                             font_size=dp(13), halign="center", valign="middle")
         self.add_widget(self._check)
@@ -308,11 +313,11 @@ class SelectBadge(Widget):
         self.selected = bool(value)
         if self.selected:
             self._fill.rgba = (*ACCENT[:3], 1)
-            self._line_color.rgba = (*ACCENT[:3], 1)
+            self._line_color.rgba = self._WHITE_BORDER
             self._check.opacity = 1
         else:
-            self._fill.rgba = (1, 1, 1, 1)
-            self._line_color.rgba = (*SUB[:3], 1)
+            self._fill.rgba = self._UNSELECTED_FILL
+            self._line_color.rgba = self._WHITE_BORDER
             self._check.opacity = 0
 
     def _redraw(self, *args):
@@ -342,10 +347,6 @@ class AppTile(ButtonBehavior, FloatLayout):
         self.selected = selected
         self._on_toggle = on_toggle
         self._badge = None
-        # 选中态淡蓝圆角底块（默认透明），选中时点亮
-        with self.canvas.before:
-            self._sel_color = Color(1, 1, 1, 0)
-            self._sel_rect = RoundedRectangle(radius=[dp(12)])
         color = CATEGORY_COLORS.get(app["category"], CATEGORY_COLORS["其他"])
         # 先放首字头像占位（画个圆+字，很快），界面先把位置占住
         self.avatar = Avatar(app["name"][:1], color, size=dp(46))
@@ -390,17 +391,13 @@ class AppTile(ButtonBehavior, FloatLayout):
         self.name.size = (self.width, dp(18))
         self.name.pos = (self.x, self.y + dp(2))
         self.name.text_size = (self.width, dp(18))
-        # 选中底块：包住图标 + 名字
-        self._sel_rect.pos = (self.x + dp(2), self.y + dp(2))
-        self._sel_rect.size = (self.width - dp(4), self.height - dp(4))
         if self._badge is not None:
             # 勾选圈贴在图标右上角，稍微压在图标边上（图标右边缘 cx+23，顶边 y+h-6）
             self._badge.pos = (cx + dp(10), self.y + self.height - dp(30))
 
     def set_selected(self, value):
-        """多选时点亮淡蓝底块 + 切换右上角勾选圈，不动整页。"""
+        """多选时只切换右上角勾选圈，图标本身不变（跟系统桌面一致）。"""
         self.selected = bool(value)
-        self._sel_color.rgba = (*ACCENT[:3], 0.14) if self.selected else (1, 1, 1, 0)
         if self._badge is not None:
             self._badge.set_selected(self.selected)
 
@@ -548,36 +545,49 @@ class HomeScreen(BoxLayout):
         self.content = BoxLayout()
         self.add_widget(self.content)
 
-        # 多选时底部固定操作栏（平时高度 0，不占地方）
-        self.multi_bar = BoxLayout(orientation="horizontal", size_hint_y=None, height=0,
-                                   padding=[dp(12), dp(6), dp(12), dp(6)], spacing=dp(8))
+        # 多选时内容区顶部固定提示条：已选 N 项（不随列表滚动，平时不挂到界面上）
+        self.multi_top = BoxLayout(size_hint_y=None, height=dp(36),
+                                   padding=[dp(16), 0, dp(16), 0])
+        with self.multi_top.canvas.before:
+            Color(*BG)
+            self._multi_top_bg = Rectangle()
+        self.multi_top.bind(pos=self._sync_multi_top_bg, size=self._sync_multi_top_bg)
+        self.multi_top_label = Label(text="", color=TEXT, font_size=dp(14), bold=True,
+                                     halign="center", valign="middle")
+        # Kivy 的 Label 不绑 text_size 时 valign 不生效，文字会沉到底部
+        self.multi_top_label.bind(size=lambda w, s: setattr(w, "text_size", s))
+        self.multi_top.add_widget(self.multi_top_label)
+
+        # 多选时底部固定操作栏：两个按钮居中对齐，中间留空隙，不再显示「已选 N 个」
+        self.multi_bar = BoxLayout(orientation="horizontal", size_hint_y=None, height=dp(58),
+                                   padding=[dp(16), dp(8), dp(16), dp(8)])
         with self.multi_bar.canvas.before:
             Color(*CARD)
             self._multi_bg = Rectangle()
         self.multi_bar.bind(pos=self._sync_multi_bg, size=self._sync_multi_bg)
-        self.multi_count_label = Label(text="", color=TEXT, font_size=dp(13),
-                                       size_hint=(None, None), size=(dp(84), dp(40)),
-                                       halign="left", valign="middle")
-        # Kivy 的 Label 不绑 text_size 时 valign 不生效，文字会沉到底部
-        self.multi_count_label.bind(size=lambda w, s: setattr(w, "text_size", s))
-        self.multi_count_label.text_size = self.multi_count_label.size
-        join_btn = ui_button("加入文件夹", 40, kind="primary", font_size=dp(13),
-                             size_hint=(None, None), size=(dp(120), dp(40)), valign="middle")
+        join_btn = ui_button("加入文件夹", 42, kind="primary", font_size=dp(13),
+                             size_hint=(None, None), size=(dp(140), dp(42)), valign="middle")
         join_btn.bind(on_release=lambda *a: self._batch_join())
-        cancel_btn = ui_button("取消", 40, kind="light", font_size=dp(13),
-                               size_hint=(None, None), size=(dp(80), dp(40)), valign="middle")
+        cancel_btn = ui_button("取消", 42, kind="light", font_size=dp(13),
+                               size_hint=(None, None), size=(dp(100), dp(42)), valign="middle")
         cancel_btn.bind(on_release=lambda *a: self._exit_multi())
-        self.multi_bar.add_widget(self.multi_count_label)
+        # 两侧弹性占位把按钮推到中间，中间 16dp 间隔，整体均衡不挤
+        self.multi_bar.add_widget(Widget(size_hint=(1, 1)))
         self.multi_bar.add_widget(join_btn)
+        self.multi_bar.add_widget(Widget(size_hint=(None, None), size=(dp(16), dp(1))))
         self.multi_bar.add_widget(cancel_btn)
-        # 不常驻：只有进入多选时才 add 到界面，退出就 remove，绝不残留
-        self.multi_bar.height = dp(56)
+        self.multi_bar.add_widget(Widget(size_hint=(1, 1)))
+        # 顶部条和底部栏都不常驻：进入多选才挂上，退出就 remove，绝不残留
 
         self.switch("desktop")
 
     def _sync_multi_bg(self, *args):
         self._multi_bg.pos = self.multi_bar.pos
         self._multi_bg.size = self.multi_bar.size
+
+    def _sync_multi_top_bg(self, *args):
+        self._multi_top_bg.pos = self.multi_top.pos
+        self._multi_top_bg.size = self.multi_top.size
 
     # 切换只显示已建好的页面，不再每次重建（解决卡顿）
     def _page_key(self, tab):
@@ -777,6 +787,11 @@ class HomeScreen(BoxLayout):
     def _set_desktop_mode(self, mode):
         if mode == self.desktop_mode:
             return
+        # 离开自定义分组时自动收起多选，避免顶部/底部操作栏留在别的模式里
+        if self.multi_select and mode != "group":
+            self.multi_select = False
+            self.selected_packages.clear()
+            self._update_multi_bar()
         self.desktop_mode = mode
         self._show_mode("desktop", "_mode_buttons")
 
@@ -788,11 +803,20 @@ class HomeScreen(BoxLayout):
         self._show_mode("desktop", "_group_sub_buttons")
 
     def _update_multi_bar(self):
-        self.multi_count_label.text = "已选 %d 个" % len(self.selected_packages)
+        # 顶部计数 + 底部操作栏只在「自定义分组」的多选模式下出现
+        show = self.multi_select and self.desktop_mode == "group"
+        self.multi_top_label.text = "已选 %d 项" % len(self.selected_packages)
+        # 必须先挂顶部条：children 是倒序，index=1 插在 content 之前，视觉上位于 tabs 和内容之间
+        top_in_tree = self.multi_top in self.children
+        if show and not top_in_tree:
+            self.add_widget(self.multi_top, index=1)
+        elif not show and top_in_tree:
+            self.remove_widget(self.multi_top)
+        # 再挂底部栏：默认插到 children 开头，视觉上排最后
         in_tree = self.multi_bar in self.children
-        if self.multi_select and not in_tree:
+        if show and not in_tree:
             self.add_widget(self.multi_bar)
-        elif not self.multi_select and in_tree:
+        elif not show and in_tree:
             self.remove_widget(self.multi_bar)
 
     def _toggle_multi(self):
