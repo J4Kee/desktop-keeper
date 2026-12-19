@@ -6,6 +6,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# 需要写权限：打包失败时把日志推到 ci-logs 分支（让 AI 能直接读日志，不用人截图）
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -20,11 +24,13 @@ jobs:
         run: python3 -m unittest discover -s tests -v
 
       - name: 预先装好安卓 SDK（稳定版 build-tools）
+        shell: bash
         # 为什么不交给 buildozer 自己装：它会把 sdkmanager 列表里最新的
         # build-tools 拿来装，而最新的 38.0.8rc2 是预览版，装不上，最后报 Aidl not found。
         # 这里我们自己装稳定版：platform-tools + android-34 平台 + build-tools 34.0.0，
         # 再让 buildozer 跳过自动更新（buildozer.spec 里 android.skip_update = True）。
         run: |
+          exec > >(tee -a /tmp/ci.log) 2>&1
           set -e
           SDK="$HOME/.buildozer/android/platform/android-sdk"
           mkdir -p "$SDK"
@@ -39,10 +45,38 @@ jobs:
           ls -l "$SDK/build-tools/34.0.0/aidl"
 
       - name: 用 buildozer 打 APK
-        run: buildozer android debug
+        shell: bash
+        run: |
+          exec > >(tee -a /tmp/ci.log) 2>&1
+          buildozer android debug
 
       - name: 上传打好的 APK（在 Actions 页面下载）
         uses: actions/upload-artifact@v4
         with:
           name: desktopkeeper-apk
           path: bin/*.apk
+
+      - name: 失败时把日志推到 ci-logs 分支
+        # 只有前面步骤失败才跑；把本次完整日志（去颜色、截最后一段）提交到 ci-logs 分支，
+        # 公开仓库任何人都能读，AI 就能直接看日志自己修，不用人截图。
+        if: failure()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          LOG=/tmp/ci-failed-log.txt
+          if [ -f /tmp/ci.log ]; then
+            sed -r 's/\x1B\[[0-9;]*[mK]//g' /tmp/ci.log | tail -n 1200 | tail -c 160000 > "$LOG"
+          else
+            echo "(没有抓到日志)" > "$LOG"
+          fi
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          cd "$GITHUB_WORKSPACE"
+          git config user.email "actions@users.noreply.github.com"
+          git config user.name "github-actions"
+          git checkout --orphan ci-logs-tmp
+          cp "$LOG" ci-failed-log.txt
+          git add -f ci-failed-log.txt
+          git commit -m "失败日志：run ${GITHUB_RUN_ID}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/ci-logs
