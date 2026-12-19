@@ -73,6 +73,7 @@ from kivy.core.clipboard import Clipboard
 from kivy.core.window import Window
 from kivy.graphics import Color, Ellipse, Rectangle, RoundedRectangle
 from kivy.metrics import dp
+from kivy.properties import NumericProperty
 from kivy.uix.behaviors import ButtonBehavior
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.button import Button
@@ -303,6 +304,37 @@ class CrashScreen(ScrollView):
         self.add_widget(wrap_label(text, 12, RED))
 
 
+class SpinCircle(Widget):
+    """丝滑转圈： Animation 每帧改 t(0→1)，回调里用三角函数让小圆点绕圈。
+    只用 Ellipse + NumericProperty + Animation，兼容这个精简版 Kivy。"""
+    spin_t = NumericProperty(0)
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        with self.canvas:
+            Color(*SUB)                       # 淡灰底圈
+            self._track = Ellipse(size=(dp(34), dp(34)))
+            Color(*ACCENT)                    # 高亮小圆点，绕圈跑
+            self._dot = Ellipse(size=(dp(11), dp(11)))
+        self.bind(pos=self._redraw, size=self._redraw, spin_t=self._redraw)
+        self._redraw()
+        anim = Animation(spin_t=1, duration=0.8)
+        anim.repeat = True
+        anim.start(self)
+
+    def _redraw(self, *args):
+        # 底圈居中
+        cx = self.x + self.width / 2
+        cy = self.y + self.height / 2
+        self._track.pos = (cx - dp(17), cy - dp(17))
+        # 小圆点绕半径 12 的圆跑；spin_t 从 0→1 转一圈
+        import math
+        ang = self.spin_t * 2 * math.pi
+        r = dp(12)
+        self._dot.pos = (cx + r * math.cos(ang) - dp(5.5),
+                         cy + r * math.sin(ang) - dp(5.5))
+
+
 class BusyOverlay(FloatLayout):
     """点按后立刻显示的转圈提示：先响应，再去跳系统页。"""
 
@@ -316,18 +348,12 @@ class BusyOverlay(FloatLayout):
         box = BoxLayout(orientation="vertical", spacing=dp(10),
                         size_hint=(None, None), size=(dp(180), dp(110)))
         box.pos_hint = {"center_x": 0.5, "center_y": 0.5}
-        # 文字转圈：循环切换 ◐◓◑◒，不依赖任何图形 API，Kivy 各版本都支持
-        self._spin_label = Label(text="◐", color=ACCENT, font_size=dp(40))
-        box.add_widget(self._spin_label)
+        # 丝滑转圈：小圆点绕圈跑，每帧插值（兼容精简版 Kivy）
+        spin = SpinCircle(size_hint=(None, None), size=(dp(44), dp(44)))
+        spin.pos_hint = {"center_x": 0.5, "center_y": 0.5}
+        box.add_widget(spin)
         box.add_widget(Label(text=text, color=(1, 1, 1, 1), font_size=dp(13)))
         self.add_widget(box)
-        self._spin_step = 0
-        Clock.schedule_interval(self._spin_tick, 0.12)
-
-    def _spin_tick(self, dt):
-        frames = ("◐", "◓", "◑", "◒")
-        self._spin_step = (self._spin_step + 1) % len(frames)
-        self._spin_label.text = frames[self._spin_step]
 
     def _redraw(self, *args):
         self._bg.pos = self.pos
@@ -512,9 +538,11 @@ class HomeScreen(BoxLayout):
         box.add_widget(search)
 
         bar = BoxLayout(size_hint_y=None, height=dp(36), spacing=dp(4))
+        self._clean_buttons = {}
         for name, mode in (("名称", "name"), ("容量", "size"), ("多久没用", "usage")):
             b = TabButton(name, active=(self.clean_mode == mode), size=dp(12))
             b.bind(on_release=lambda *a, m=mode: self._set_clean_mode(m))
+            self._clean_buttons[mode] = b
             bar.add_widget(b)
         refresh = Button(text="刷新数据", font_size=dp(12), color=(1, 1, 1, 1),
                          background_normal="", background_down="", background_color=ACCENT,
@@ -566,8 +594,24 @@ class HomeScreen(BoxLayout):
         self._search_event = Clock.schedule_once(lambda dt: self._fill_clean_list(), 0.15)
 
     def _set_clean_mode(self, mode):
+        if mode == self.clean_mode:
+            return
         self.clean_mode = mode
-        self._invalidate()
+        # 立即高亮切过去
+        for m, b in getattr(self, "_clean_buttons", {}).items():
+            b.color = ACCENT if m == mode else SUB
+            b.bold = (m == mode)
+        # 立即显示转圈
+        overlay = BusyOverlay("正在切换…")
+        Window.add_widget(overlay)
+        def rebuild(dt):
+            try:
+                self._invalidate()
+            except Exception:
+                save_crash(traceback.format_exc())
+            if overlay in Window.children:
+                Window.remove_widget(overlay)
+        Clock.schedule_once(rebuild, 0.016)
 
     def _refresh(self):
         self.apps = scanner.get_installed_apps()
