@@ -209,13 +209,48 @@ def ui_input(**kwargs):
 
 
 class AppPopup(Popup):
-    """统一弹窗：白底 + 顶部蓝色分隔线 + 深色标题，全局一个样式。"""
+    """统一弹窗：彻底不用 Popup 默认深色皮肤（安卓上是深灰底深字，看不清）。
+    自己画一个白底圆角卡片当内容，标题栏也做成白底深字 + 蓝色小圆点。"""
     def __init__(self, title="", **kwargs):
-        kwargs.setdefault("title_color", TEXT)
-        kwargs.setdefault("separator_color", ACCENT)
-        kwargs.setdefault("separator_height", dp(2))
+        sep = kwargs.pop("separator_color", ACCENT)
+        kwargs.pop("separator_height", None)
         kwargs.setdefault("size_hint", (0.8, 0.5))
-        super().__init__(title=title, **kwargs)
+        # 去掉 Popup 默认深色背景九宫格
+        kwargs["background"] = ""
+        kwargs["background_color"] = (0, 0, 0, 0)
+        kwargs["title"] = ""
+        kwargs["separator_height"] = 0
+        super().__init__(**kwargs)
+
+        outer = DialogBox(spacing=dp(8), padding=[dp(14), dp(14), dp(14), dp(14)])
+        # 自定义标题行：蓝色小圆点 + 深色标题 + 下划线
+        head = BoxLayout(orientation="horizontal", size_hint_y=None, height=dp(30), spacing=dp(8))
+        dot = Widget(size_hint=(None, None), size=(dp(10), dp(10)))
+        with dot.canvas:
+            Color(*ACCENT)
+            self._dot = Ellipse(size=(dp(10), dp(10)))
+        dot.bind(pos=lambda w, v: setattr(self._dot, "pos", v))
+        head.add_widget(dot)
+        head.add_widget(Label(text=title, color=TEXT, font_size=dp(16), bold=True,
+                              halign="left", valign="middle",
+                              size_hint=(1, 1), text_size=(dp(260), None),
+                              shorten=True, shorten_from="right"))
+        outer.add_widget(head)
+        # 标题下的分隔线
+        line = Widget(size_hint_y=None, height=dp(2))
+        with line.canvas:
+            Color(*sep)
+            self._line = Rectangle(size=(dp(300), dp(2)))
+        line.bind(size=lambda w, v: setattr(self._line, "size", v),
+                  pos=lambda w, v: setattr(self._line, "pos", v))
+        outer.add_widget(line)
+        # 原内容塞进白底卡片（先从 Popup 默认父级摘下来）
+        original = self.content
+        if original is not None:
+            if original.parent is not None:
+                original.parent.remove_widget(original)
+            outer.add_widget(original)
+        self.content = outer
 
 
 class RoundCard(BoxLayout):
@@ -255,16 +290,16 @@ class Avatar(FloatLayout):
 
 
 class SelectBadge(Widget):
-    """多选时图标右上角的小圆：未选中空心，选中蓝色实心勾。"""
+    """多选时图标右上角的勾选圈：未选中白底灰边空心，选中蓝色实心白勾。"""
     def __init__(self, selected=False, **kwargs):
         super().__init__(**kwargs)
         with self.canvas:
-            self._fill = Color(1, 1, 1, 0.92)
+            self._fill = Color(1, 1, 1, 1)
             self._ellipse = Ellipse()
             self._line_color = Color(*SUB)
-            self._line = Line(width=dp(1.5))
-        self._check = Label(text="✓", color=(1, 1, 1, 1), bold=True,
-                            font_size=dp(12), halign="center", valign="middle")
+            self._line = Line(width=dp(2))
+        self._check = Label(text="✓", color=WHITE, bold=True,
+                            font_size=dp(13), halign="center", valign="middle")
         self.add_widget(self._check)
         self.bind(pos=self._redraw, size=self._redraw)
         self.set_selected(selected)
@@ -276,7 +311,7 @@ class SelectBadge(Widget):
             self._line_color.rgba = (*ACCENT[:3], 1)
             self._check.opacity = 1
         else:
-            self._fill.rgba = (1, 1, 1, 0.92)
+            self._fill.rgba = (1, 1, 1, 1)
             self._line_color.rgba = (*SUB[:3], 1)
             self._check.opacity = 0
 
@@ -284,7 +319,7 @@ class SelectBadge(Widget):
         self._ellipse.pos = self.pos
         self._ellipse.size = self.size
         self._line.circle = (self.center_x, self.center_y, self.width / 2)
-        self._check.pos = self.pos
+        self._check.pos = (self.x, self.y - dp(1))
         self._check.size = self.size
         self._check.text_size = self.size
 
@@ -307,6 +342,10 @@ class AppTile(ButtonBehavior, FloatLayout):
         self.selected = selected
         self._on_toggle = on_toggle
         self._badge = None
+        # 选中态淡蓝圆角底块（默认透明），选中时点亮
+        with self.canvas.before:
+            self._sel_color = Color(1, 1, 1, 0)
+            self._sel_rect = RoundedRectangle(radius=[dp(12)])
         color = CATEGORY_COLORS.get(app["category"], CATEGORY_COLORS["其他"])
         # 先放首字头像占位（画个圆+字，很快），界面先把位置占住
         self.avatar = Avatar(app["name"][:1], color, size=dp(46))
@@ -316,8 +355,8 @@ class AppTile(ButtonBehavior, FloatLayout):
         self.add_widget(self.avatar)
         self.add_widget(self.name)
         if multi:
-            # 多选时图标右上角挂一个小圆（跟手机桌面多选一样）
-            self._badge = SelectBadge(selected=selected, size_hint=(None, None), size=(dp(18), dp(18)))
+            # 多选时图标右上角挂勾选圈（放大到 20dp，跟手机桌面多选一样）
+            self._badge = SelectBadge(selected=selected, size_hint=(None, None), size=(dp(20), dp(20)))
             self.add_widget(self._badge)
         self.bind(pos=self._layout, size=self._layout)
         self.bind(on_press=self._press, on_release=self._release)
@@ -351,13 +390,17 @@ class AppTile(ButtonBehavior, FloatLayout):
         self.name.size = (self.width, dp(18))
         self.name.pos = (self.x, self.y + dp(2))
         self.name.text_size = (self.width, dp(18))
+        # 选中底块：包住图标 + 名字
+        self._sel_rect.pos = (self.x + dp(2), self.y + dp(2))
+        self._sel_rect.size = (self.width - dp(4), self.height - dp(4))
         if self._badge is not None:
-            # 小圆贴在图标右上角（图标顶边 y+height-52，宽 46）
-            self._badge.pos = (cx + dp(13), self.y + self.height - dp(54))
+            # 勾选圈贴在图标右上角，稍微压在图标边上（图标右边缘 cx+23，顶边 y+h-6）
+            self._badge.pos = (cx + dp(10), self.y + self.height - dp(30))
 
     def set_selected(self, value):
-        """多选时只切换右上角小圆，不动整页。"""
+        """多选时点亮淡蓝底块 + 切换右上角勾选圈，不动整页。"""
         self.selected = bool(value)
+        self._sel_color.rgba = (*ACCENT[:3], 0.14) if self.selected else (1, 1, 1, 0)
         if self._badge is not None:
             self._badge.set_selected(self.selected)
 
@@ -527,7 +570,8 @@ class HomeScreen(BoxLayout):
         self.multi_bar.add_widget(self.multi_count_label)
         self.multi_bar.add_widget(join_btn)
         self.multi_bar.add_widget(cancel_btn)
-        self.add_widget(self.multi_bar)
+        # 不常驻：只有进入多选时才 add 到界面，退出就 remove，绝不残留
+        self.multi_bar.height = dp(56)
 
         self.switch("desktop")
 
@@ -745,7 +789,11 @@ class HomeScreen(BoxLayout):
 
     def _update_multi_bar(self):
         self.multi_count_label.text = "已选 %d 个" % len(self.selected_packages)
-        self.multi_bar.height = dp(56) if self.multi_select else 0
+        in_tree = self.multi_bar in self.children
+        if self.multi_select and not in_tree:
+            self.add_widget(self.multi_bar)
+        elif not self.multi_select and in_tree:
+            self.remove_widget(self.multi_bar)
 
     def _toggle_multi(self):
         if self.multi_select:
