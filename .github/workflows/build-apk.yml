@@ -29,6 +29,13 @@ jobs:
             ~/.gradle
           key: android-sdk-ndk-v2
 
+      # 调试签名密钥必须固定，否则新 APK 覆盖安装会报「签名不一致」
+      - name: 缓存 安卓调试签名密钥
+        uses: actions/cache@v4
+        with:
+          path: ~/.android
+          key: android-debug-keystore-v1
+
       - name: 缓存 p4a 编译产物（Python/Kivy 等库的编译结果）
         uses: actions/cache@v4
         with:
@@ -36,6 +43,17 @@ jobs:
           key: p4a-build-v1-${{ hashFiles('buildozer.spec', '.github/scripts/patch_p4a.py') }}
           restore-keys: |
             p4a-build-v1-
+
+      - name: 确认调试签名密钥存在
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.android"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass android -keypass android -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          ls -l "$HOME/.android/debug.keystore"
 
       - name: 配置 Gradle 国内镜像（避免 Maven Central 429 限流）
         shell: bash
