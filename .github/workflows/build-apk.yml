@@ -31,6 +31,7 @@ jobs:
         # 再让 buildozer 跳过自动更新（buildozer.spec 里 android.skip_update = True）。
         run: |
           exec > >(tee -a /tmp/ci.log) 2>&1
+          set +o pipefail   # 下面用 yes 喂 y，sdkmanager 退出时 yes 会报 SIGPIPE(141)，不算错
           set -e
           SDK="$HOME/.buildozer/android/platform/android-sdk"
           mkdir -p "$SDK"
