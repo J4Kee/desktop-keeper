@@ -36,6 +36,12 @@ p4a.bootstrap = sdl2
 # 云端打包时没人能敲 y，sdkmanager 下载 build-tools 时会卡在许可协议上导致失败
 android.accept_sdk_license = True
 
+# 跳过 buildozer 的自动更新 SDK 步骤
+# 原因：buildozer 会挑 sdkmanager 列表里最新的 build-tools，而 38.0.8rc2 是预览版装不上，
+# 结果报 Aidl not found。workflow 里已经预先装好稳定版（android-34 + build-tools 34.0.0），
+# 这里让它别再动 SDK。
+android.skip_update = True
+
 [buildozer]
 # 云端打包时是 root 身份运行，buildozer 会弹 [y/n] 确认导致失败；这里关掉这个提醒
 warn_on_root = 0

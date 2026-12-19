@@ -19,6 +19,25 @@ jobs:
       - name: 先跑单元测试（测试不过就不打包）
         run: python3 -m unittest discover -s tests -v
 
+      - name: 预先装好安卓 SDK（稳定版 build-tools）
+        # 为什么不交给 buildozer 自己装：它会把 sdkmanager 列表里最新的
+        # build-tools 拿来装，而最新的 38.0.8rc2 是预览版，装不上，最后报 Aidl not found。
+        # 这里我们自己装稳定版：platform-tools + android-34 平台 + build-tools 34.0.0，
+        # 再让 buildozer 跳过自动更新（buildozer.spec 里 android.skip_update = True）。
+        run: |
+          set -e
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$SDK"
+          cd /tmp
+          # 镜像里不一定有 curl，用 python 自带功能下载
+          python3 -c "import urllib.request; urllib.request.urlretrieve('https://dl.google.com/android/repository/commandlinetools-linux-6514223_latest.zip', '/tmp/cmdline-tools.zip')"
+          unzip -q cmdline-tools.zip -d "$SDK"
+          # buildozer 认的 sdkmanager 路径是 <SDK>/tools/bin/sdkmanager
+          mv "$SDK/cmdline-tools" "$SDK/tools"
+          yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" --licenses > /dev/null
+          yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          ls -l "$SDK/build-tools/34.0.0/aidl"
+
       - name: 用 buildozer 打 APK
         run: buildozer android debug
 
