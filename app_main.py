@@ -211,32 +211,47 @@ def ui_input(**kwargs):
 class AppPopup(Popup):
     """统一弹窗：彻底不用 Popup 默认深色皮肤（安卓上是深灰底深字，看不清）。
     自己画一个白底圆角卡片当内容，标题栏也做成白底深字 + 蓝色小圆点。"""
-    def __init__(self, title="", **kwargs):
+    def __init__(self, title="", center_title=False, no_head=False, **kwargs):
         sep = kwargs.pop("separator_color", ACCENT)
         kwargs.pop("separator_height", None)
         kwargs.setdefault("size_hint", (0.8, 0.5))
+        original = kwargs.pop("content", None)  # 先取出，最后一次性传给 Popup
         # 去掉 Popup 默认深色背景九宫格
         kwargs["background"] = ""
         kwargs["background_color"] = (0, 0, 0, 0)
         kwargs["title"] = ""
         kwargs["separator_height"] = 0
-        super().__init__(**kwargs)
 
-        outer = DialogBox(spacing=dp(8), padding=[dp(14), dp(14), dp(14), dp(14)])
-        # 自定义标题行：蓝色小圆点 + 深色标题 + 下划线
+        # 纵向容器：先加标题、再加分隔线、最后加内容。
+        # Kivy BoxLayout 里后加的排在上面，所以这个顺序正好是「标题→线→内容」从上到下。
+        outer = DialogBox(orientation="vertical", spacing=dp(8),
+                          padding=[dp(14), dp(14), dp(14), dp(14)], size_hint=(1, 1))
+
+        if no_head:
+            # 内容自带标题/分隔线时，跳过 AppPopup 的标题栏（长按菜单用）
+            if original is not None:
+                outer.add_widget(original)
+            kwargs["content"] = outer
+            super().__init__(**kwargs)
+            return
+
         head = BoxLayout(orientation="horizontal", size_hint_y=None, height=dp(30), spacing=dp(8))
-        dot = Widget(size_hint=(None, None), size=(dp(10), dp(10)))
-        with dot.canvas:
-            Color(*ACCENT)
-            self._dot = Ellipse(size=(dp(10), dp(10)))
-        dot.bind(pos=lambda w, v: setattr(self._dot, "pos", v))
-        head.add_widget(dot)
-        head.add_widget(Label(text=title, color=TEXT, font_size=dp(16), bold=True,
-                              halign="left", valign="middle",
-                              size_hint=(1, 1), text_size=(dp(260), None),
-                              shorten=True, shorten_from="right"))
+        if not center_title:
+            dot = Widget(size_hint=(None, None), size=(dp(10), dp(10)))
+            with dot.canvas:
+                Color(*ACCENT)
+                self._dot = Ellipse(size=(dp(10), dp(10)))
+            dot.bind(pos=lambda w, v: setattr(self._dot, "pos", v))
+            head.add_widget(dot)
+        title_lbl = Label(text=title, color=TEXT, font_size=dp(16), bold=True,
+                          halign="center" if center_title else "left", valign="middle",
+                          size_hint=(1, 1), shorten=True, shorten_from="right")
+        title_lbl.bind(size=lambda w, s: setattr(w, "text_size", s))
+        title_lbl.text_size = title_lbl.size
+        self._title_lbl = title_lbl
+        head.add_widget(title_lbl)
         outer.add_widget(head)
-        # 标题下的分隔线
+
         line = Widget(size_hint_y=None, height=dp(2))
         with line.canvas:
             Color(*sep)
@@ -244,13 +259,12 @@ class AppPopup(Popup):
         line.bind(size=lambda w, v: setattr(self._line, "size", v),
                   pos=lambda w, v: setattr(self._line, "pos", v))
         outer.add_widget(line)
-        # 原内容塞进白底卡片（先从 Popup 默认父级摘下来）
-        original = self.content
+
         if original is not None:
-            if original.parent is not None:
-                original.parent.remove_widget(original)
             outer.add_widget(original)
-        self.content = outer
+
+        kwargs["content"] = outer
+        super().__init__(**kwargs)
 
 
 class RoundCard(BoxLayout):
@@ -292,16 +306,21 @@ class Avatar(FloatLayout):
 class SelectBadge(Widget):
     """多选时图标右上角的勾选圈，按荣耀桌面多选复刻：
     未选中=灰色半透明圆 + 白色描边（能透出底下图标），
-    选中=蓝色实心圆 + 白色描边 + 白色对勾。"""
+    选中=蓝色实心圆 + 白色描边 + 白色对勾。
+    白底卡片上白边会消失，所以额外加一圈深色细外圈，深浅背景都看得清。"""
     _UNSELECTED_FILL = (0.35, 0.35, 0.35, 0.55)
     _WHITE_BORDER = (1, 1, 1, 1)
+    _DARK_RIM = (0.16, 0.18, 0.22, 0.55)
 
     def __init__(self, selected=False, **kwargs):
         super().__init__(**kwargs)
         with self.canvas:
             self._fill = Color(*self._UNSELECTED_FILL)
             self._ellipse = Ellipse()
-            self._line_color = Color(*self._WHITE_BORDER)
+            # 深色外圈先画、白圈后画：白底上靠深色圈显边界，图标上靠白圈显边界
+            self._rim_color = Color(*self._DARK_RIM)
+            self._rim = Line(width=dp(3.5))
+            self._white_color = Color(*self._WHITE_BORDER)
             self._line = Line(width=dp(1.5))
         self._check = Label(text="✓", color=WHITE, bold=True,
                             font_size=dp(13), halign="center", valign="middle")
@@ -311,19 +330,15 @@ class SelectBadge(Widget):
 
     def set_selected(self, value):
         self.selected = bool(value)
-        if self.selected:
-            self._fill.rgba = (*ACCENT[:3], 1)
-            self._line_color.rgba = self._WHITE_BORDER
-            self._check.opacity = 1
-        else:
-            self._fill.rgba = self._UNSELECTED_FILL
-            self._line_color.rgba = self._WHITE_BORDER
-            self._check.opacity = 0
+        self._fill.rgba = (*ACCENT[:3], 1) if self.selected else self._UNSELECTED_FILL
+        self._check.opacity = 1 if self.selected else 0
 
     def _redraw(self, *args):
         self._ellipse.pos = self.pos
         self._ellipse.size = self.size
-        self._line.circle = (self.center_x, self.center_y, self.width / 2)
+        circle = (self.center_x, self.center_y, self.width / 2)
+        self._rim.circle = circle
+        self._line.circle = circle
         self._check.pos = (self.x, self.y - dp(1))
         self._check.size = self.size
         self._check.text_size = self.size
@@ -355,21 +370,17 @@ class AppTile(ButtonBehavior, FloatLayout):
                           shorten=True, shorten_from="center", size_hint=(None, None))
         self.add_widget(self.avatar)
         self.add_widget(self.name)
-        if multi:
-            # 多选时图标右上角挂勾选圈（放大到 20dp，跟手机桌面多选一样）
-            self._badge = SelectBadge(selected=selected, size_hint=(None, None), size=(dp(20), dp(20)))
-            self.add_widget(self._badge)
         self.bind(pos=self._layout, size=self._layout)
         self.bind(on_press=self._press, on_release=self._release)
         self._layout()
-        if selected:
-            self.set_selected(True)
         # 图标错峰延后加载：每批隔 0.02 秒，30 个一轮，避免 166 个图标同一帧解码卡顿
         icon = app.get("icon_path")
         if icon and os.path.isfile(icon):
             AppTile._icon_seq += 1
             delay = 0.05 + (AppTile._icon_seq % 30) * 0.02
             Clock.schedule_once(lambda dt: self._load_icon(icon), delay)
+        # 勾选圈统一由 set_multi 挂载；进出多选只切这个圈，不重建格子
+        self.set_multi(multi, selected)
 
     def _load_icon(self, icon):
         """把首字头像换成系统原生图标（延后执行）。"""
@@ -380,7 +391,8 @@ class AppTile(ButtonBehavior, FloatLayout):
                         allow_stretch=True, keep_ratio=True)
             self.remove_widget(self.avatar)
             self.avatar = img
-            self.add_widget(img, index=0)
+            # 图标放最底层，绝不能盖住右上角的勾选圈（圈是后加的最上层）
+            self.add_widget(img, index=len(self.children))
             self._layout()
         except Exception:
             pass  # 单个图标加载失败不影响其它
@@ -394,6 +406,22 @@ class AppTile(ButtonBehavior, FloatLayout):
         if self._badge is not None:
             # 勾选圈贴在图标右上角，稍微压在图标边上（图标右边缘 cx+23，顶边 y+h-6）
             self._badge.pos = (cx + dp(10), self.y + self.height - dp(30))
+
+    def set_multi(self, multi, selected=False):
+        """进出多选只挂/摘勾选圈，不重建格子——图标不会闪回字母版。"""
+        multi = bool(multi)
+        changed = multi != self.multi
+        self.multi = multi
+        if multi and self._badge is None:
+            self._badge = SelectBadge(selected=selected, size_hint=(None, None),
+                                      size=(dp(20), dp(20)))
+            self.add_widget(self._badge)   # 最后加 = 最上层，图标盖不住它
+        elif not multi and self._badge is not None:
+            self.remove_widget(self._badge)
+            self._badge = None
+        if changed:
+            self._layout()
+        self.set_selected(selected)
 
     def set_selected(self, value):
         """多选时只切换右上角勾选圈，图标本身不变（跟系统桌面一致）。"""
@@ -616,6 +644,32 @@ class HomeScreen(BoxLayout):
             # 首次进入这个模式才构建，其余都走缓存
             self._pages[key] = self._desktop_page() if tab == "desktop" else self._cleanup_page()
         self.content.add_widget(self._pages[key])
+        self._refresh_page_refs()
+
+    def _refresh_page_refs(self):
+        """切到缓存页后，重新收集该页真实显示的格子和多选按钮。
+        否则 _visible_tiles 指向上次构建的页，勾选圈会切错对象。"""
+        page = self.content.children[0] if self.content.children else None
+        self._visible_tiles = []
+        self._multi_btn = None
+        if page is None:
+            return
+
+        def walk(w):
+            if isinstance(w, AppTile):
+                self._visible_tiles.append(w)
+            elif getattr(w, "_is_multi_btn", False):
+                self._multi_btn = w
+            for c in w.children:
+                walk(c)
+
+        walk(page)
+        # 让缓存页里每个格子跟上当前多选/选中状态
+        for tile in self._visible_tiles:
+            tile.set_multi(self.multi_select, tile.app["package"] in self.selected_packages)
+        if self._multi_btn is not None:
+            self._multi_btn.text = "退出多选" if self.multi_select else "多选"
+            self._multi_btn.background_color = RED if self.multi_select else ACCENT
 
     def _invalidate(self):
         """数据真的变了（刷新/分组改动）才清缓存重建。"""
@@ -688,6 +742,8 @@ class HomeScreen(BoxLayout):
                                   font_size=dp(12),
                                   size_hint=(None, None), size=(dp(64), dp(32)))
             multi_btn.bind(on_release=lambda *a: self._toggle_multi())
+            multi_btn._is_multi_btn = True
+            self._multi_btn = multi_btn
             bar.add_widget(multi_btn)
         box.add_widget(bar)
 
@@ -825,18 +881,27 @@ class HomeScreen(BoxLayout):
         else:
             self._enter_multi()
 
+    def _sync_multi_tiles(self):
+        """进出多选：只切现有格子的勾选圈和按钮文字，不重建页面（图标不闪回字母）。"""
+        for tile in self._visible_tiles:
+            tile.set_multi(self.multi_select, tile.app["package"] in self.selected_packages)
+        btn = getattr(self, "_multi_btn", None)
+        if btn is not None:
+            btn.text = "退出多选" if self.multi_select else "多选"
+            btn.background_color = RED if self.multi_select else ACCENT
+
     def _enter_multi(self):
         if self.desktop_mode != "group":
             return
         self.multi_select = True
         self._update_multi_bar()
-        self._invalidate()
+        self._sync_multi_tiles()
 
     def _exit_multi(self):
         self.multi_select = False
         self.selected_packages.clear()
         self._update_multi_bar()
-        self._invalidate()
+        self._sync_multi_tiles()
 
     def _toggle_app_selected(self, app):
         pkg = app["package"]
@@ -1189,8 +1254,6 @@ class HomeScreen(BoxLayout):
 
     # ----- 长按菜单 -----
     def _long_menu(self, app):
-        content = DialogBox(spacing=dp(6), padding=dp(10))
-        popup = AppPopup(title=app["name"], content=content, size_hint=(0.78, 0.64))
         items = [("打开应用", lambda: self._open_app(app))]
 
         if self.desktop_mode == "group":
@@ -1208,9 +1271,34 @@ class HomeScreen(BoxLayout):
 
         items.append(("去卸载", lambda: self._uninstall_pkg(app["package"])))
 
+        # 标题和按钮都放进同一个内容容器（不用 AppPopup 的 head，避免层级遮挡）。
+        # 高度按内容自适应，底部不留大片空白。
+        btn_h = 44
+        gap = 8
+        title_h = 30
+        line_h = 2
+        content_h = dp(28 + title_h + line_h + gap * 2 + len(items) * btn_h + (len(items) - 1) * gap)
+        content = BoxLayout(orientation="vertical", spacing=dp(gap))
+
+        popup = AppPopup(title="", no_head=True, content=content,
+                         size_hint=(0.78, None), height=content_h)
+
+        # 标题用 ui_button（light 样式）做，和普通按钮同样的绘制方式，保证能显示。
+        # 第一个 add → 排最上面；不绑定回调 → 点了没反应。
+        title_btn = ui_button(app["name"], title_h, kind="light", font_size=dp(16))
+        content.add_widget(title_btn)
+        # 蓝色分隔线
+        underline = Widget(size_hint_y=None, height=dp(line_h))
+        with underline.canvas:
+            Color(*ACCENT)
+            self._menu_line = Rectangle()
+        underline.bind(size=lambda w, v: setattr(self._menu_line, "size", v),
+                       pos=lambda w, v: setattr(self._menu_line, "pos", v))
+        content.add_widget(underline)
+
         for label, action in items:
             kind = "danger" if label == "去卸载" else "light"
-            b = ui_button(label, 42, kind=kind)
+            b = ui_button(label, btn_h, kind=kind)
             b.bind(on_release=lambda *a, f=action: (popup.dismiss(), f()))
             content.add_widget(b)
         popup.open()
