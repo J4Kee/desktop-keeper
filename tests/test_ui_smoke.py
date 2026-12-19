@@ -108,12 +108,12 @@ class TestUISmoke(unittest.TestCase):
             return next(n for n in home.body
                         if isinstance(n, ast.FunctionDef) and n.name == name)
 
-        # 主标签切到清理页 / 整理方式切离自定义分组：直接清状态
-        for fn in ("switch", "_set_desktop_mode"):
-            self.assertIn("self.multi_select = False", ast.unparse(body(fn)))
-            self.assertIn("self.selected_packages.clear()", ast.unparse(body(fn)))
-        # 子标签（未分组/已分组）：调用统一的退出方法
-        self.assertIn("self._exit_multi()", ast.unparse(body("_set_group_subtab")))
+        # 三种标签切换都走统一的 _exit_multi()，确保圈在所有缓存页都摘掉
+        for fn in ("switch", "_set_desktop_mode", "_set_group_subtab"):
+            self.assertIn("self._exit_multi()", ast.unparse(body(fn)))
+        # 退出方法必须同步所有缓存页，而不只是当前可见格子
+        exit_src = ast.unparse(body("_sync_multi_tiles"))
+        self.assertIn("self._pages.values()", exit_src, "退出多选只同步当前页，缓存页会残留圈")
 
 
 if __name__ == "__main__":

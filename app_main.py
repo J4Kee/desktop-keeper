@@ -692,9 +692,7 @@ class HomeScreen(BoxLayout):
     def switch(self, tab):
         # 离开清爽桌面时收起多选栏（避免底部栏残留挡住清理页）
         if tab != "desktop" and self.multi_select:
-            self.multi_select = False
-            self.selected_packages.clear()
-            self._update_multi_bar()
+            self._exit_multi()
         self.current_tab = tab
         self.tab_desktop.bold = tab == "desktop"
         self.tab_desktop.color = ACCENT if tab == "desktop" else SUB
@@ -783,6 +781,7 @@ class HomeScreen(BoxLayout):
             # 缓存命中：直接切换，无转圈、无重建
             self.content.clear_widgets()
             self.content.add_widget(self._pages[key])
+            self._refresh_page_refs()   # 同步当前页的多选状态，避免残留圈
             return
         # 缓存未命中：在展示区显示内联转圈（不暗背景），延后构建
         spinner = FloatLayout()
@@ -798,6 +797,7 @@ class HomeScreen(BoxLayout):
                     self._pages[key] = self._desktop_page() if tab == "desktop" else self._cleanup_page()
                 self.content.clear_widgets()
                 self.content.add_widget(self._pages[key])
+                self._refresh_page_refs()   # 同步当前页的多选状态
             except Exception:
                 save_crash(traceback.format_exc())
         Clock.schedule_once(build, 0.016)
@@ -947,9 +947,7 @@ class HomeScreen(BoxLayout):
             return
         # 离开自定义分组时自动收起多选，避免顶部/底部操作栏留在别的模式里
         if self.multi_select and mode != "group":
-            self.multi_select = False
-            self.selected_packages.clear()
-            self._update_multi_bar()
+            self._exit_multi()
         self.desktop_mode = mode
         self._show_mode("desktop", "_mode_buttons")
 
@@ -987,9 +985,22 @@ class HomeScreen(BoxLayout):
             self._enter_multi()
 
     def _sync_multi_tiles(self):
-        """进出多选：只切现有格子的勾选圈和按钮文字，不重建页面（图标不闪回字母）。"""
+        """进出多选：切所有缓存页格子的勾选圈和按钮文字，不重建页面（图标不闪回字母）。
+        必须遍历所有 _pages，不只是当前可见页——否则切到别的缓存页时圈还残留。"""
+        seen = set()
+        for page in self._pages.values():
+            def walk(w):
+                if isinstance(w, AppTile) and id(w) not in seen:
+                    seen.add(id(w))
+                    w.set_multi(self.multi_select, w.app["package"] in self.selected_packages)
+                for c in w.children:
+                    walk(c)
+            walk(page)
+        # 当前正在显示、但还没进缓存的页（首次构建延迟中）也要同步
         for tile in self._visible_tiles:
-            tile.set_multi(self.multi_select, tile.app["package"] in self.selected_packages)
+            if id(tile) not in seen:
+                seen.add(id(tile))
+                tile.set_multi(self.multi_select, tile.app["package"] in self.selected_packages)
         btn = getattr(self, "_multi_btn", None)
         if btn is not None:
             btn.text = "退出多选" if self.multi_select else "多选"
@@ -1551,6 +1562,47 @@ class DesktopKeeperApp(App):
             home._pages.clear()
             home.switch("desktop")
             home._update_multi_bar()
+        if "switchtab" in setup:
+            # 复现 bug：进多选选几个 → 切到按频率 → 再切回自定义分组，检查圈是否残留
+            home.desktop_mode = "group"
+            home._pages.clear()
+            home.switch("desktop")
+            home._enter_multi()
+            for a in home.apps[:3]:
+                home._toggle_app_selected(a)
+            home._set_desktop_mode("usage")      # 切走：应自动退出多选
+            home._set_group_subtab("ungrouped")
+            home._set_desktop_mode("group")      # 切回
+            # 统计所有缓存页里还挂着的勾选圈
+            leftover = 0
+            for page in home._pages.values():
+                def walk(w):
+                    nonlocal leftover
+                    if getattr(w, "_badge", None) is not None:
+                        leftover += 1
+                    for c in w.children:
+                        walk(c)
+                walk(page)
+            sys.stderr.write("SNAP_CHECK leftover_badges=%d multi_select=%s\n"
+                             % (leftover, home.multi_select))
+            # 再单独验证：重进多选 → 点退出按钮，所有页圈都应清空
+            home._set_desktop_mode("type")
+            home._set_desktop_mode("group")
+            home._enter_multi()
+            for a in home.apps[:5]:
+                home._toggle_app_selected(a)
+            home._exit_multi()
+            leftover2 = 0
+            for page in home._pages.values():
+                def walk2(w):
+                    nonlocal leftover2
+                    if getattr(w, "_badge", None) is not None:
+                        leftover2 += 1
+                    for c in w.children:
+                        walk2(c)
+                walk2(page)
+            sys.stderr.write("SNAP_CHECK exit_button_leftover=%d multi_select=%s\n"
+                             % (leftover2, home.multi_select))
         if "scroll" in setup:
             def find_scroll(w):
                 if isinstance(w, ScrollView):
