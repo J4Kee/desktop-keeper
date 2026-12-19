@@ -11,7 +11,7 @@ package.domain = com.desktopkeeper
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas
 
-version = 0.1.2
+version = 0.2.0
 
 # 需要装进包里的 Python 库：python3 + kivy + pyjnius（调安卓接口用的桥）
 requirements = python3,kivy,pyjnius
@@ -19,8 +19,10 @@ requirements = python3,kivy,pyjnius
 orientation = portrait
 fullscreen = 0
 
-# 安卓权限：Android 11 以上，要列出手机上所有 App 必须声明这个权限
-android.permissions = android.permission.QUERY_ALL_PACKAGES
+# 安卓权限：
+# - QUERY_ALL_PACKAGES：Android 11 以上要列出手机上所有 App 必须声明
+# - INTERNET：热更新用（启动时去 GitHub 拉最新代码）
+android.permissions = android.permission.QUERY_ALL_PACKAGES, android.permission.INTERNET
 
 # 目标安卓版本 / 最低支持版本
 android.api = 34
