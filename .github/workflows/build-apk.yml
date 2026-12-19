@@ -9,19 +9,21 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # 直接用 Kivy 官方维护的 buildozer 镜像（里面安卓 SDK / NDK / Java / buildozer 都装好了）
+    container:
+      image: kivy/buildozer:latest
     steps:
       - name: 取出代码
         uses: actions/checkout@v4
 
+      - name: 先跑单元测试（测试不过就不打包）
+        run: python3 -m unittest discover -s tests -v
+
       - name: 用 buildozer 打 APK
-        id: buildozer
-        uses: ArtemSBulgakov/buildozer-action@v1
-        with:
-          command: buildozer android debug
-          buildozer_version: stable
+        run: buildozer android debug
 
       - name: 上传打好的 APK（在 Actions 页面下载）
         uses: actions/upload-artifact@v4
         with:
           name: desktopkeeper-apk
-          path: ${{ steps.buildozer.outputs.files }}
+          path: bin/*.apk
