@@ -185,10 +185,11 @@ def _app_icon(pm, info, package):
         Bitmap = autoclass("android.graphics.Bitmap")
         Canvas = autoclass("android.graphics.Canvas")
         CompressFormat = autoclass("android.graphics.Bitmap$CompressFormat")
+        Config = autoclass("android.graphics.Bitmap$Config")
         FileOutputStream = autoclass("java.io.FileOutputStream")
 
         drawable = pm.getApplicationIcon(info)
-        bitmap = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888)
+        bitmap = Bitmap.createBitmap(96, 96, Config.ARGB_8888)
         canvas = Canvas(bitmap)
         drawable.setBounds(0, 0, 96, 96)
         drawable.draw(canvas)
