@@ -123,32 +123,18 @@ def open_app_on_android(package):
 
 
 def uninstall_on_android(package):
-    """跳系统卸载确认页。返回一句诊断：系统到底能不能接这个请求。
-    国产 ROM（荣耀/华为）会拦通用的 ACTION_DELETE，所以改用专门的卸载 action，
-    并且如果系统接不了，兜底跳应用详情页，保证用户能看到界面。"""
+    """跳应用详情页，用户在那里面点「卸载」。
+    荣耀/华为等国产 ROM 会拦第三方直接发起的卸载请求：
+    即使 resolveActivity 说能接，页面也不弹。所以统一走详情页，最可靠。"""
     from jnius import autoclass
     Intent = autoclass("android.content.Intent")
     Uri = autoclass("android.net.Uri")
     activity = _android_activity()
-    # fromParts 比 parse("package:"+pkg) 在国产 ROM 上兼容更好
     uri = Uri.fromParts("package", package, None)
-    # 专门的卸载 action，比通用 ACTION_DELETE 更不容易被拦
-    intent = Intent("android.intent.action.UNINSTALL_PACKAGE", uri)
-    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    can = "?"
-    try:
-        pm = activity.getPackageManager()
-        can = intent.resolveActivity(pm) is not None
-    except Exception:
-        pass
-    if can is False:
-        # 系统接不了卸载请求 → 兜底跳应用详情页，用户可在那里手动卸载
-        detail = Intent("android.settings.APPLICATION_DETAILS_SETTINGS", uri)
-        detail.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        activity.startActivity(detail)
-        return "系统不接卸载页，已改跳应用详情页（在里面点卸载）"
-    activity.startActivity(intent)
-    return "系统可接卸载页=是"
+    detail = Intent("android.settings.APPLICATION_DETAILS_SETTINGS", uri)
+    detail.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    activity.startActivity(detail)
+    return "已跳应用详情页（系统限制直接卸载，请在页内点卸载）"
 
 
 def app_settings_on_android(package):
@@ -516,6 +502,11 @@ class HomeScreen(BoxLayout):
         return "cleanup:%s" % self.clean_mode
 
     def switch(self, tab):
+        # 离开清爽桌面时收起多选栏（避免底部栏残留挡住清理页）
+        if tab != "desktop" and self.multi_select:
+            self.multi_select = False
+            self.selected_packages.clear()
+            self._update_multi_bar()
         self.current_tab = tab
         self.tab_desktop.bold = tab == "desktop"
         self.tab_desktop.color = ACCENT if tab == "desktop" else SUB
@@ -1032,7 +1023,7 @@ class HomeScreen(BoxLayout):
 
     def _uninstall_pkg(self, package):
         self._jump(uninstall_on_android, package,
-                   "正在打开卸载确认…", "手机上会跳到系统的卸载确认页", diag=True)
+                   "正在打开应用详情…", "手机上会跳到应用详情页，在里面点「卸载」", diag=True)
 
     def _go_settings(self, app):
         self._settings_pkg(app["package"])
