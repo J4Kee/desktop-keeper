@@ -20,6 +20,21 @@ jobs:
       - name: 取出代码
         uses: actions/checkout@v4
 
+      # ---- 缓存：第一次打包还是要十几分钟，之后命中缓存大约 2-4 分钟 ----
+      - name: 缓存 安卓 SDK / NDK（~/.buildozer）
+        uses: actions/cache@v4
+        with:
+          path: ~/.buildozer
+          key: android-sdk-ndk-v1
+
+      - name: 缓存 p4a 编译产物（Python/Kivy 等库的编译结果）
+        uses: actions/cache@v4
+        with:
+          path: .buildozer/android/platform/build-arm64-v8a
+          key: p4a-build-v1-${{ hashFiles('buildozer.spec', '.github/scripts/patch_p4a.py') }}
+          restore-keys: |
+            p4a-build-v1-
+
       - name: 先跑单元测试（测试不过就不打包）
         run: python3 -m unittest discover -s tests -v
 
@@ -29,11 +44,16 @@ jobs:
         # build-tools 拿来装，而最新的 38.0.8rc2 是预览版，装不上，最后报 Aidl not found。
         # 这里我们自己装稳定版：platform-tools + android-34 平台 + build-tools 34.0.0，
         # 再让 buildozer 跳过自动更新（buildozer.spec 里 android.skip_update = True）。
+        # 命中缓存时 SDK 已经在，直接跳过。
         run: |
           exec > >(tee -a /tmp/ci.log) 2>&1
           set +o pipefail   # 下面用 yes 喂 y，sdkmanager 退出时 yes 会报 SIGPIPE(141)，不算错
           set -e
           SDK="$HOME/.buildozer/android/platform/android-sdk"
+          if [ -x "$SDK/tools/bin/sdkmanager" ] && [ -d "$SDK/build-tools/34.0.0" ] && [ -d "$SDK/platforms/android-34" ]; then
+            echo "SDK 已存在（来自缓存），跳过安装"
+            exit 0
+          fi
           mkdir -p "$SDK"
           cd /tmp
           # 镜像里不一定有 curl，用 python 自带功能下载
@@ -70,6 +90,16 @@ jobs:
         with:
           name: desktopkeeper-apk
           path: bin/*.apk
+
+      - name: 把 APK 发到 Release 最新测试版（公开链接，手机直接下载）
+        if: success()
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          APK=$(ls bin/*.apk | head -n 1)
+          python3 .github/scripts/upload_release.py "$APK"
 
       - name: 失败时把日志推到 ci-logs 分支
         # 只有前面步骤失败才跑；把本次完整日志（去颜色、截最后一段）提交到 ci-logs 分支，
