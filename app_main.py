@@ -92,7 +92,7 @@ from desktopkeeper import cleanup, groups, scanner
 # 两套主题：切换时重新绑定这些全局常量，并重建界面让所有 widget 按新色生成。
 _THEMES = {
     "light": dict(
-        BG=(0.957, 0.965, 0.980, 1), CARD=(1, 1, 1, 1),
+        BG=(0.957, 0.965, 0.980, 1), CARD=(0.93, 0.94, 0.96, 1),
         TEXT=(0.13, 0.16, 0.22, 1), SUB=(0.47, 0.52, 0.58, 1),
         ACCENT=(0.20, 0.47, 0.94, 1), ACCENT_DARK=(0.14, 0.36, 0.78, 1),
         RED=(0.85, 0.15, 0.15, 1), DIVIDER=(0.89, 0.91, 0.94, 1),
@@ -359,8 +359,8 @@ class Avatar(FloatLayout):
 
 class SelectBadge(Widget):
     """多选时图标右上角的勾选圈，按荣耀桌面多选复刻：
-    未选中=淡灰半透明圆 + 一圈细白边（轻，不抢眼）；
-    选中=蓝色实心圆 + 细白边 + 小白勾。
+    未选中=淡灰半透明圆 + 一圈极细白边（轻，不抢眼）；
+    选中=纯蓝色实心圆 + 白色勾，白边消失（更干净）。
     白底上靠灰色填充本身显边界，不再叠深色外圈（之前那圈太粗太生硬）。"""
     _UNSELECTED_FILL = (0.35, 0.35, 0.35, 0.35)
     _WHITE_BORDER = (1, 1, 1, 1)
@@ -371,17 +371,19 @@ class SelectBadge(Widget):
             self._fill = Color(*self._UNSELECTED_FILL)
             self._ellipse = Ellipse()
             self._white_color = Color(*self._WHITE_BORDER)
-            self._line = Line(width=dp(1.2))  # 单层细白边，不再双圈
+            self._line = Line(width=dp(0.5))  # 未选中时的极细白边
             # 勾用两段线画在圈内，不用 Label（字符基线会让勾飘到圈外）
             # 注意：必须在 with self.canvas 里创建，否则对象不会画到屏幕上
             self._check_color = Color(1, 1, 1, 0)
-            self._check_line = Line(width=dp(1.6), cap="round", joint="round")
+            self._check_line = Line(width=dp(1.0), cap="round", joint="round")
         self.bind(pos=self._redraw, size=self._redraw)
         self.set_selected(selected)
 
     def set_selected(self, value):
         self.selected = bool(value)
         self._fill.rgba = (*ACCENT[:3], 1) if self.selected else self._UNSELECTED_FILL
+        # 选中时白边消失，只剩纯蓝圈 + 白勾；未选中时白边显现
+        self._white_color.a = 0 if self.selected else 1
         self._check_color.a = 1 if self.selected else 0
 
     def _redraw(self, *args):
@@ -955,6 +957,9 @@ class HomeScreen(BoxLayout):
     def _set_group_subtab(self, view):
         if view == self.group_subtab:
             return
+        # 切换标签就退出多选：改掉旧规则「已选跨子标签保留」，切走即清空
+        if self.multi_select:
+            self._exit_multi()
         self.group_subtab = view
         self._show_mode("desktop", "_group_sub_buttons")
 

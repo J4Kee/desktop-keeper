@@ -100,6 +100,21 @@ class TestUISmoke(unittest.TestCase):
                       "outer.add_widget(scroll)"):
             self.assertIn(token, SRC)
 
+    def test_switching_any_tab_exits_multi(self):
+        """切换任何标签都要退出多选：主标签、整理方式、子标签三处都得有退出逻辑。"""
+        home = _class("HomeScreen")
+
+        def body(name):
+            return next(n for n in home.body
+                        if isinstance(n, ast.FunctionDef) and n.name == name)
+
+        # 主标签切到清理页 / 整理方式切离自定义分组：直接清状态
+        for fn in ("switch", "_set_desktop_mode"):
+            self.assertIn("self.multi_select = False", ast.unparse(body(fn)))
+            self.assertIn("self.selected_packages.clear()", ast.unparse(body(fn)))
+        # 子标签（未分组/已分组）：调用统一的退出方法
+        self.assertIn("self._exit_multi()", ast.unparse(body("_set_group_subtab")))
+
 
 if __name__ == "__main__":
     unittest.main()
