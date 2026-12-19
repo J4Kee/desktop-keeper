@@ -32,8 +32,8 @@ jobs:
           # 镜像里不一定有 curl，用 python 自带功能下载
           python3 -c "import urllib.request; urllib.request.urlretrieve('https://dl.google.com/android/repository/commandlinetools-linux-6514223_latest.zip', '/tmp/cmdline-tools.zip')"
           unzip -q cmdline-tools.zip -d "$SDK"
-          # buildozer 认的 sdkmanager 路径是 <SDK>/tools/bin/sdkmanager
-          mv "$SDK/cmdline-tools" "$SDK/tools"
+          # 这个压缩包解压出来就是 tools/，里面 tools/bin/sdkmanager 正好是 buildozer 认的路径
+          ls "$SDK/tools/bin/sdkmanager"
           yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" --licenses > /dev/null
           yes | "$SDK/tools/bin/sdkmanager" --sdk_root="$SDK" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
           ls -l "$SDK/build-tools/34.0.0/aidl"
