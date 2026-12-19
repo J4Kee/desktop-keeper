@@ -32,6 +32,10 @@ android.archs = arm64-v8a
 android.allow_backup = False
 p4a.bootstrap = sdl2
 
+# 自动同意 Android SDK 许可协议
+# 云端打包时没人能敲 y，sdkmanager 下载 build-tools 时会卡在许可协议上导致失败
+android.accept_sdk_license = True
+
 [buildozer]
 # 云端打包时是 root 身份运行，buildozer 会弹 [y/n] 确认导致失败；这里关掉这个提醒
 warn_on_root = 0
