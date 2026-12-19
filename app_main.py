@@ -123,11 +123,32 @@ def open_app_on_android(package):
 
 
 def uninstall_on_android(package):
+    """跳系统卸载确认页。返回一句诊断：系统到底能不能接这个请求。
+    国产 ROM（荣耀/华为）会拦通用的 ACTION_DELETE，所以改用专门的卸载 action，
+    并且如果系统接不了，兜底跳应用详情页，保证用户能看到界面。"""
     from jnius import autoclass
     Intent = autoclass("android.content.Intent")
     Uri = autoclass("android.net.Uri")
-    intent = Intent(Intent.ACTION_DELETE, Uri.parse("package:" + package))
-    _android_activity().startActivity(intent)
+    activity = _android_activity()
+    # fromParts 比 parse("package:"+pkg) 在国产 ROM 上兼容更好
+    uri = Uri.fromParts("package", package, None)
+    # 专门的卸载 action，比通用 ACTION_DELETE 更不容易被拦
+    intent = Intent("android.intent.action.UNINSTALL_PACKAGE", uri)
+    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    can = "?"
+    try:
+        pm = activity.getPackageManager()
+        can = intent.resolveActivity(pm) is not None
+    except Exception:
+        pass
+    if can is False:
+        # 系统接不了卸载请求 → 兜底跳应用详情页，用户可在那里手动卸载
+        detail = Intent("android.settings.APPLICATION_DETAILS_SETTINGS", uri)
+        detail.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        activity.startActivity(detail)
+        return "系统不接卸载页，已改跳应用详情页（在里面点卸载）"
+    activity.startActivity(intent)
+    return "系统可接卸载页=是"
 
 
 def app_settings_on_android(package):
@@ -153,6 +174,22 @@ def wrap_label(text, size, color):
     lbl.bind(width=lambda w, v: setattr(w, "text_size", (v, None)),
              texture_size=lambda w, v: setattr(w, "height", v[1]))
     return lbl
+
+
+class DialogBox(BoxLayout):
+    """弹窗内容统一白底，避免深色 Popup 底吞掉深色文字。"""
+    def __init__(self, **kwargs):
+        kwargs.setdefault("orientation", "vertical")
+        super().__init__(**kwargs)
+        with self.canvas.before:
+            Color(*CARD)
+            self._bg = Rectangle()
+        self.bind(pos=self._sync, size=self._sync)
+        self._sync()
+
+    def _sync(self, *args):
+        self._bg.pos = self.pos
+        self._bg.size = self.size
 
 
 class RoundCard(BoxLayout):
@@ -191,6 +228,41 @@ class Avatar(FloatLayout):
         self.label.text_size = self.size
 
 
+class SelectBadge(Widget):
+    """多选时图标右上角的小圆：未选中空心，选中蓝色实心勾。"""
+    def __init__(self, selected=False, **kwargs):
+        super().__init__(**kwargs)
+        with self.canvas:
+            self._fill = Color(1, 1, 1, 0.92)
+            self._ellipse = Ellipse()
+            self._line_color = Color(*SUB)
+            self._line = Line(width=dp(1.5))
+        self._check = Label(text="✓", color=(1, 1, 1, 1), bold=True,
+                            font_size=dp(12), halign="center", valign="middle")
+        self.add_widget(self._check)
+        self.bind(pos=self._redraw, size=self._redraw)
+        self.set_selected(selected)
+
+    def set_selected(self, value):
+        self.selected = bool(value)
+        if self.selected:
+            self._fill.rgba = (*ACCENT[:3], 1)
+            self._line_color.rgba = (*ACCENT[:3], 1)
+            self._check.opacity = 1
+        else:
+            self._fill.rgba = (1, 1, 1, 0.92)
+            self._line_color.rgba = (*SUB[:3], 1)
+            self._check.opacity = 0
+
+    def _redraw(self, *args):
+        self._ellipse.pos = self.pos
+        self._ellipse.size = self.size
+        self._line.circle = (self.center_x, self.center_y, self.width / 2)
+        self._check.pos = self.pos
+        self._check.size = self.size
+        self._check.text_size = self.size
+
+
 class AppTile(ButtonBehavior, FloatLayout):
     """一个应用：优先显示系统原生图标；短按打开，长按弹菜单。
 
@@ -208,11 +280,7 @@ class AppTile(ButtonBehavior, FloatLayout):
         self.multi = multi
         self.selected = selected
         self._on_toggle = on_toggle
-        self._check = None
-        # 多选取中时的淡蓝底框，默认透明
-        with self.canvas.before:
-            self._sel_color = Color(1, 1, 1, 0)
-            self._sel_rect = RoundedRectangle(radius=[dp(10)])
+        self._badge = None
         color = CATEGORY_COLORS.get(app["category"], CATEGORY_COLORS["其他"])
         # 先放首字头像占位（画个圆+字，很快），界面先把位置占住
         self.avatar = Avatar(app["name"][:1], color, size=dp(46))
@@ -221,6 +289,10 @@ class AppTile(ButtonBehavior, FloatLayout):
                           shorten=True, shorten_from="center", size_hint=(None, None))
         self.add_widget(self.avatar)
         self.add_widget(self.name)
+        if multi:
+            # 多选时图标右上角挂一个小圆（跟手机桌面多选一样）
+            self._badge = SelectBadge(selected=selected, size_hint=(None, None), size=(dp(18), dp(18)))
+            self.add_widget(self._badge)
         self.bind(pos=self._layout, size=self._layout)
         self.bind(on_press=self._press, on_release=self._release)
         self._layout()
@@ -253,25 +325,15 @@ class AppTile(ButtonBehavior, FloatLayout):
         self.name.size = (self.width, dp(18))
         self.name.pos = (self.x, self.y + dp(2))
         self.name.text_size = (self.width, dp(18))
-        self._sel_rect.pos = (self.x + dp(2), self.y + dp(2))
-        self._sel_rect.size = (self.width - dp(4), self.height - dp(4))
-        if self._check is not None:
-            self._check.pos = (self.x + self.width - dp(24), self.y + self.height - dp(24))
-            self._check.size = (dp(20), dp(20))
-            self._check.text_size = (dp(20), dp(20))
+        if self._badge is not None:
+            # 小圆贴在图标右上角（图标顶边 y+height-52，宽 46）
+            self._badge.pos = (cx + dp(13), self.y + self.height - dp(54))
 
     def set_selected(self, value):
-        """多选时切换选中状态，只改自己，不重建整页。"""
+        """多选时只切换右上角小圆，不动整页。"""
         self.selected = bool(value)
-        self._sel_color.rgba = (*ACCENT[:3], 0.22) if self.selected else (1, 1, 1, 0)
-        if self.selected and self._check is None:
-            self._check = Label(text="✓", color=(1, 1, 1, 1), bold=True,
-                                font_size=dp(14), size_hint=(None, None), size=(dp(20), dp(20)))
-            self.add_widget(self._check)
-            self._layout()
-        elif not self.selected and self._check is not None:
-            self.remove_widget(self._check)
-            self._check = None
+        if self._badge is not None:
+            self._badge.set_selected(self.selected)
 
     def _press(self, *args):
         self._long_fired = False
@@ -423,12 +485,18 @@ class HomeScreen(BoxLayout):
         self.multi_bar = BoxLayout(orientation="horizontal", size_hint_y=None, height=0,
                                    padding=[dp(12), dp(6), dp(12), dp(6)], spacing=dp(8))
         self.multi_count_label = Label(text="", color=TEXT, font_size=dp(13),
-                                       size_hint_x=None, width=dp(84))
-        join_btn = Button(text="加入文件夹", font_size=dp(12), color=(1, 1, 1, 1),
-                          background_normal="", background_down="", background_color=ACCENT)
+                                       size_hint=(None, None), size=(dp(84), dp(40)),
+                                       halign="left", valign="middle")
+        # Kivy 的 Label 不绑 text_size 时 valign 不生效，文字会沉到底部
+        self.multi_count_label.bind(size=lambda w, s: setattr(w, "text_size", s))
+        self.multi_count_label.text_size = self.multi_count_label.size
+        join_btn = Button(text="加入文件夹", font_size=dp(13), color=(1, 1, 1, 1),
+                          background_normal="", background_down="", background_color=ACCENT,
+                          size_hint=(None, None), size=(dp(120), dp(40)), valign="middle")
         join_btn.bind(on_release=lambda *a: self._batch_join())
-        cancel_btn = Button(text="取消", font_size=dp(12), color=TEXT,
-                            background_normal="", background_down="", background_color=(0.90, 0.92, 0.95, 1))
+        cancel_btn = Button(text="取消", font_size=dp(13), color=TEXT,
+                            background_normal="", background_down="", background_color=(0.90, 0.92, 0.95, 1),
+                            size_hint=(None, None), size=(dp(80), dp(40)), valign="middle")
         cancel_btn.bind(on_release=lambda *a: self._exit_multi())
         self.multi_bar.add_widget(self.multi_count_label)
         self.multi_bar.add_widget(join_btn)
@@ -686,7 +754,7 @@ class HomeScreen(BoxLayout):
     def _move_apps_dialog(self, packages, after=None):
         """把一批 App 移到一个文件夹；直接覆盖旧归属（一个 App 只在一个文件夹）。"""
         folders = list(self.groups_data["groups"])
-        content = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(10))
+        content = DialogBox(spacing=dp(6), padding=dp(10))
         popup = Popup(title="加入哪个文件夹", content=content, size_hint=(0.78, 0.62))
 
         def choose(gname):
@@ -715,7 +783,7 @@ class HomeScreen(BoxLayout):
     def _new_folder_for(self, packages, after=None):
         ti = TextInput(hint_text="输入文件夹名称，比如「出差用」", font_size=dp(14),
                        size_hint_y=None, height=dp(44))
-        content = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(10))
+        content = DialogBox(spacing=dp(6), padding=dp(10))
         content.add_widget(ti)
         popup = Popup(title="新建文件夹", content=content, size_hint=(0.8, 0.34))
 
@@ -736,7 +804,7 @@ class HomeScreen(BoxLayout):
         popup.open()
 
     def _manage_folders(self):
-        content = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(10))
+        content = DialogBox(spacing=dp(6), padding=dp(10))
         popup = Popup(title="文件夹管理", content=content, size_hint=(0.82, 0.72))
 
         for gname in list(self.groups_data["groups"]):
@@ -771,7 +839,7 @@ class HomeScreen(BoxLayout):
 
     def _rename_folder(self, old):
         ti = TextInput(text=old, font_size=dp(14), size_hint_y=None, height=dp(44))
-        content = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(10))
+        content = DialogBox(spacing=dp(6), padding=dp(10))
         content.add_widget(ti)
         popup = Popup(title="重命名文件夹", content=content, size_hint=(0.8, 0.34))
 
@@ -789,7 +857,7 @@ class HomeScreen(BoxLayout):
         popup.open()
 
     def _delete_folder(self, name):
-        content = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(10))
+        content = DialogBox(spacing=dp(6), padding=dp(10))
         content.add_widget(wrap_label(
             "确定删除「%s」吗？里面的 App 会回到「未分组」，不会卸载。" % name, 13, TEXT))
         popup = Popup(title="删除文件夹", content=content, size_hint=(0.8, 0.32))
@@ -929,7 +997,9 @@ class HomeScreen(BoxLayout):
             try:
                 if rec is not None:
                     rec["called"] = True
-                fn(package)
+                result = fn(package)
+                if rec is not None and result:
+                    rec["detail"] = result
             except Exception as e:
                 if rec is not None:
                     rec["error"] = repr(e)
@@ -981,9 +1051,11 @@ class HomeScreen(BoxLayout):
                 lines.append("  调用系统卸载=%s  报错=%s" %
                              ("是" if r["called"] else "否", r["error"] or "无"))
                 lines.append("  加载提示已清=%s" % ("是" if r["overlay_removed"] else "否"))
+                if r.get("detail"):
+                    lines.append("  系统响应：%s" % r["detail"])
             text = "\n".join(lines)
 
-        content = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(10))
+        content = DialogBox(spacing=dp(6), padding=dp(10))
         sv = ScrollView()
         sv.add_widget(wrap_label(text, 12, TEXT))
         content.add_widget(sv)
@@ -998,13 +1070,14 @@ class HomeScreen(BoxLayout):
         layer = FloatLayout()
         card = RoundCard(orientation="vertical", spacing=dp(4),
                          padding=[dp(12), dp(10), dp(12), dp(10)],
-                         size_hint=(None, None), size=(dp(268), dp(112)))
+                         size_hint=(None, None), size=(dp(268), dp(140)))
         card.pos_hint = {"center_x": 0.5, "top": 0.92}
         summary = ("去卸载诊断 %s\n%s\n"
-                   "调用=%s  报错=%s\n加载提示已清=%s" %
+                   "调用=%s  报错=%s\n加载提示已清=%s\n%s" %
                    (rec["time"], rec["pkg"],
                     "是" if rec["called"] else "否", rec["error"] or "无",
-                    "是" if rec["overlay_removed"] else "否"))
+                    "是" if rec["overlay_removed"] else "否",
+                    ("系统响应：" + rec["detail"]) if rec.get("detail") else ""))
         label = Label(text=summary, color=TEXT, font_size=dp(11),
                       halign="left", valign="top")
         label.bind(width=lambda w, v: setattr(w, "text_size", (v, None)))
@@ -1019,7 +1092,7 @@ class HomeScreen(BoxLayout):
 
     # ----- 长按菜单 -----
     def _long_menu(self, app):
-        content = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(10))
+        content = DialogBox(spacing=dp(6), padding=dp(10))
         popup = Popup(title=app["name"], content=content, size_hint=(0.78, 0.64))
         items = [("打开应用", lambda: self._open_app(app))]
 
@@ -1051,7 +1124,7 @@ class HomeScreen(BoxLayout):
         self._popup("已把「%s」移回未分组" % app["name"])
 
     def _choose_group(self, app):
-        content = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(10))
+        content = DialogBox(spacing=dp(6), padding=dp(10))
         popup = Popup(title="放进哪个分组", content=content, size_hint=(0.78, 0.62))
         for gname in self.groups_data["groups"] + ["取消分组", "新建分组…"]:
             b = Button(text=gname, font_size=dp(14), size_hint_y=None, height=dp(40))
@@ -1072,7 +1145,7 @@ class HomeScreen(BoxLayout):
     def _new_group(self, app):
         ti = TextInput(hint_text="输入新分组名，比如「出差用」", font_size=dp(14),
                        size_hint_y=None, height=dp(44))
-        content = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(10))
+        content = DialogBox(spacing=dp(6), padding=dp(10))
         content.add_widget(ti)
         popup = Popup(title="新建分组", content=content, size_hint=(0.8, 0.34))
 
