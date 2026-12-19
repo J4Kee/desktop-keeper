@@ -191,7 +191,11 @@ class Avatar(FloatLayout):
 
 
 class AppTile(ButtonBehavior, FloatLayout):
-    """一个应用：优先显示系统原生图标；短按打开，长按弹菜单。"""
+    """一个应用：优先显示系统原生图标；短按打开，长按弹菜单。
+
+    图标懒加载：先用首字头像秒出占位，图标错峰延后浮现，切换页面不卡。
+    """
+    _icon_seq = 0  # 全局序号，用来错峰加载图标
 
     def __init__(self, app, on_open=None, on_long=None, **kwargs):
         super().__init__(size_hint=(None, None), size=(dp(74), dp(88)), **kwargs)
@@ -201,12 +205,8 @@ class AppTile(ButtonBehavior, FloatLayout):
         self._long_fired = False
         self._long_event = None
         color = CATEGORY_COLORS.get(app["category"], CATEGORY_COLORS["其他"])
-        icon = app.get("icon_path")
-        if icon and os.path.isfile(icon):
-            self.avatar = Image(source=icon, size_hint=(None, None), size=(dp(46), dp(46)),
-                                allow_stretch=True, keep_ratio=True)
-        else:
-            self.avatar = Avatar(app["name"][:1], color, size=dp(46))
+        # 先放首字头像占位（画个圆+字，很快），界面先把位置占住
+        self.avatar = Avatar(app["name"][:1], color, size=dp(46))
         self.name = Label(text=app["name"], color=TEXT, font_size=dp(11),
                           halign="center", valign="middle",
                           shorten=True, shorten_from="center", size_hint=(None, None))
@@ -215,6 +215,26 @@ class AppTile(ButtonBehavior, FloatLayout):
         self.bind(pos=self._layout, size=self._layout)
         self.bind(on_press=self._press, on_release=self._release)
         self._layout()
+        # 图标错峰延后加载：每批隔 0.02 秒，30 个一轮，避免 166 个图标同一帧解码卡顿
+        icon = app.get("icon_path")
+        if icon and os.path.isfile(icon):
+            AppTile._icon_seq += 1
+            delay = 0.05 + (AppTile._icon_seq % 30) * 0.02
+            Clock.schedule_once(lambda dt: self._load_icon(icon), delay)
+
+    def _load_icon(self, icon):
+        """把首字头像换成系统原生图标（延后执行）。"""
+        if not os.path.isfile(icon):
+            return
+        try:
+            img = Image(source=icon, size_hint=(None, None), size=(dp(46), dp(46)),
+                        allow_stretch=True, keep_ratio=True)
+            self.remove_widget(self.avatar)
+            self.avatar = img
+            self.add_widget(img, index=0)
+            self._layout()
+        except Exception:
+            pass  # 单个图标加载失败不影响其它
 
     def _layout(self, *args):
         cx = self.x + self.width / 2
@@ -324,6 +344,7 @@ class HomeScreen(BoxLayout):
         self.current_tab = "desktop"
         self._pages = {}
         self._search_event = None
+        self._busy = None
 
         header = BoxLayout(orientation="vertical", size_hint_y=None, height=dp(78),
                            padding=[dp(20), dp(16), dp(20), 0], spacing=dp(2))
@@ -387,6 +408,7 @@ class HomeScreen(BoxLayout):
                           size_hint=(None, None), size=(dp(76), dp(32)))
         organize.bind(on_release=lambda *a: self._one_key_organize())
         bar.add_widget(organize)
+        self._mode_bar = bar  # 保存引用，切换时立即更新高亮
         box.add_widget(bar)
 
         if len(self.apps) > 3 and scanner.LAST_SCAN_DEBUG.get("icon_count", 0) == 0:
@@ -455,8 +477,27 @@ class HomeScreen(BoxLayout):
         return scroll
 
     def _set_desktop_mode(self, mode):
+        if mode == self.desktop_mode:
+            return
         self.desktop_mode = mode
+        # 1) 立刻把三个小标签的高亮切过去，点击瞬间就有反馈
+        bar = self._mode_bar
+        for i, b in enumerate(bar.children):
+            # children 是倒序：group / usage / type
+            m = ("type", "usage", "group")[i]
+            b.color = ACCENT if m == mode else SUB
+        self.content.clear_widgets()
+        # 2) 立刻显示转圈，告诉用户"正在切换"
+        self._busy = BusyOverlay("正在切换…")
+        self.add_widget(self._busy)
+        # 3) 页面重建延后到下一帧，让点击/转圈先画出来，不卡手感
+        Clock.schedule_once(lambda dt: self._finish_mode_switch(), 0.016)
+
+    def _finish_mode_switch(self, dt):
         self._invalidate()
+        if self._busy is not None:
+            self.remove_widget(self._busy)
+            self._busy = None
 
     # ----- 清理建议 -----
     def _cleanup_page(self):
