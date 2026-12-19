@@ -6,7 +6,11 @@
 """
 
 import os
+import time
 from .classifier import classify
+
+# 真机上最近一次读到的使用情况：{包名: {"last_used": 毫秒时间戳, "total_ms": 前台总毫秒}}
+USAGE_STATS = {}
 
 
 def _is_android():
@@ -102,12 +106,18 @@ def _scan_android():
             name = package
         if not name or name == "None":
             name = package
+        size_mb = _apk_size_mb(pm, package)
+        days_unused = None
+        usage = USAGE_STATS.get(package)
+        if usage and usage.get("last_used"):
+            days_unused = int((int(time.time() * 1000) - usage["last_used"]) / 86400000)
         apps.append({
             "name": name,
             "package": package,
             "category": classify(name, package),
-            "size_mb": None,      # 真机第一版先不取大小，后面再补
-            "days_unused": None,  # 真机第一版先不取使用时间，后面再补
+            "size_mb": size_mb,
+            "days_unused": days_unused,
+            "icon_path": _app_icon(pm, info, package),
         })
 
     for i in range(count):
@@ -141,5 +151,91 @@ def _scan_android():
 def get_installed_apps():
     """对外只暴露这一个函数：电脑上给演示数据，手机上给真实数据。"""
     if _is_android():
+        USAGE_STATS.clear()
+        USAGE_STATS.update(get_usage_stats())
         return _scan_android()
     return demo_apps()
+
+
+# ---------- 真机上的附加数据：安装包大小 / 系统图标 / 使用情况 ----------
+def _apk_size_mb(pm, package):
+    """取安装包大小（近似占用空间，不含数据和缓存）。"""
+    try:
+        info = pm.getApplicationInfo(package, 0)
+        path = str(info.sourceDir)
+        return round(os.stat(path).st_size / 1024.0 / 1024.0, 1)
+    except Exception:
+        return None
+
+
+def _app_icon(pm, info, package):
+    """把系统原生图标画到内存位图再存成 PNG，返回路径；失败返回 None。"""
+    try:
+        from jnius import autoclass
+
+        root = os.environ.get("ANDROID_PRIVATE") or os.environ.get("HOME") or os.path.expanduser("~")
+        folder = os.path.join(root, "icons")
+        if not os.path.isdir(folder):
+            os.makedirs(folder)
+        path = os.path.join(folder, package.replace("/", "_") + ".png")
+        if os.path.isfile(path):
+            return path
+
+        Bitmap = autoclass("android.graphics.Bitmap")
+        Canvas = autoclass("android.graphics.Canvas")
+        CompressFormat = autoclass("android.graphics.Bitmap$CompressFormat")
+        FileOutputStream = autoclass("java.io.FileOutputStream")
+
+        drawable = pm.getApplicationIcon(info)
+        bitmap = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888)
+        canvas = Canvas(bitmap)
+        drawable.setBounds(0, 0, 96, 96)
+        drawable.draw(canvas)
+        out = FileOutputStream(path)
+        try:
+            bitmap.compress(CompressFormat.PNG, 80, out)
+        finally:
+            out.close()
+        return path if os.path.isfile(path) else None
+    except Exception:
+        return None
+
+
+def get_usage_stats():
+    """读系统使用记录；没开「使用情况访问」权限时返回空字典。"""
+    if not _is_android():
+        return {}
+    try:
+        from jnius import autoclass
+
+        Context = autoclass("android.content.Context")
+        UsageStatsManager = autoclass("android.app.usage.UsageStatsManager")
+        activity = autoclass("org.kivy.android.PythonActivity").mActivity
+        usm = activity.getSystemService(Context.USAGE_STATS_SERVICE)
+        now = int(time.time() * 1000)
+        stats = usm.queryUsageStats(
+            UsageStatsManager.INTERVAL_BEST, now - 366 * 24 * 3600 * 1000, now)
+        result = {}
+        for i in range(stats.size()):
+            s = stats.get(i)
+            result[str(s.getPackageName())] = {
+                "last_used": int(s.getLastTimeUsed()),
+                "total_ms": int(s.getTotalTimeInForeground()),
+            }
+        return result
+    except Exception:
+        return {}
+
+
+def open_usage_access_settings():
+    """跳到系统的「使用情况访问」设置页，让用户手动开启权限。"""
+    try:
+        from jnius import autoclass
+
+        Intent = autoclass("android.content.Intent")
+        Settings = autoclass("android.provider.Settings")
+        intent = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
+        autoclass("org.kivy.android.PythonActivity").mActivity.startActivity(intent)
+        return True
+    except Exception:
+        return False

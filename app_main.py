@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""桌面管家 App 入口（Kivy）。
+"""桌面管家 App 界面（Kivy）。
 
-电脑上预览：在 output/app 目录里敲  python main.py
-手机上：由 buildozer 打成 APK
+电脑上预览：在 output/app 目录里敲  python main.py（走启动器的本地模式）
+手机上：由 buildozer 打成 APK，main.py 启动器会从 GitHub 拉最新代码运行
 """
 
 import os
@@ -18,13 +18,10 @@ if "ANDROID_ARGUMENT" not in os.environ:
     Config.set("graphics", "resizable", "0")
 
 
-# ---------- 闪退时把错误留下来（方便排查）----------
+# ---------- 闪退时把错误留下来 ----------
 def save_crash(text):
-    """把错误信息写进文件，返回写成功的路径（都失败返回 None）。"""
     paths = [
-        # 手机自己的外部目录，不需要任何权限
         "/storage/emulated/0/Android/data/com.desktopkeeper.app/files/desktopkeeper_crash.txt",
-        # 下载目录（部分安卓版本可能没权限写，失败就跳过）
         "/storage/emulated/0/Download/desktopkeeper_crash.txt",
     ]
     for path in paths:
@@ -48,14 +45,12 @@ sys.excepthook = _excepthook
 
 
 def register_chinese_font():
-    """Kivy 默认字体不带中文，换成系统里的中文字体（电脑和手机各有一份候选）。"""
     from kivy.core.text import LabelBase
-
     candidates = [
-        "/system/fonts/NotoSansCJK-Regular.ttc",   # 大多数安卓手机
+        "/system/fonts/NotoSansCJK-Regular.ttc",
         "/system/fonts/NotoSansCJKsc-Regular.otf",
         "/system/fonts/DroidSansFallback.ttf",
-        "C:/Windows/Fonts/msyh.ttc",               # Windows 微软雅黑
+        "C:/Windows/Fonts/msyh.ttc",
         "C:/Windows/Fonts/simhei.ttf",
     ]
     for path in candidates:
@@ -72,6 +67,7 @@ register_chinese_font()
 
 from kivy.app import App
 from kivy.clock import Clock
+from kivy.core.clipboard import Clipboard
 from kivy.core.window import Window
 from kivy.graphics import Color, Ellipse, RoundedRectangle
 from kivy.metrics import dp
@@ -80,18 +76,21 @@ from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.button import Button
 from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.gridlayout import GridLayout
+from kivy.uix.image import Image
 from kivy.uix.label import Label
 from kivy.uix.popup import Popup
 from kivy.uix.scrollview import ScrollView
+from kivy.uix.textinput import TextInput
 
-from desktopkeeper import cleanup, scanner
+from desktopkeeper import cleanup, groups, scanner
 
-# ---------- 清爽卡片风配色 ----------
-BG = (0.957, 0.965, 0.980, 1)      # 页面底色：浅灰白
-CARD = (1, 1, 1, 1)                # 卡片：白
-TEXT = (0.13, 0.16, 0.22, 1)       # 主文字：深灰
-SUB = (0.47, 0.52, 0.58, 1)        # 次要文字：中灰
-ACCENT = (0.20, 0.47, 0.94, 1)     # 强调色：蓝
+# ---------- 配色 ----------
+BG = (0.957, 0.965, 0.980, 1)
+CARD = (1, 1, 1, 1)
+TEXT = (0.13, 0.16, 0.22, 1)
+SUB = (0.47, 0.52, 0.58, 1)
+ACCENT = (0.20, 0.47, 0.94, 1)
+RED = (0.85, 0.15, 0.15, 1)
 
 CATEGORY_COLORS = {
     "社交": (0.20, 0.62, 0.45, 1),
@@ -106,14 +105,13 @@ CATEGORY_COLORS = {
 }
 
 
-# ---------- 真机上的安卓操作（电脑上不会走到这里）----------
+# ---------- 真机上的安卓操作 ----------
 def _android_activity():
     from jnius import autoclass
     return autoclass("org.kivy.android.PythonActivity").mActivity
 
 
 def open_app_on_android(package):
-    """真机上点图标：让系统打开这个 App。"""
     activity = _android_activity()
     intent = activity.getPackageManager().getLaunchIntentForPackage(package)
     if intent is not None:
@@ -121,7 +119,6 @@ def open_app_on_android(package):
 
 
 def uninstall_on_android(package):
-    """真机上点「去卸载」：跳到系统的卸载确认页。"""
     from jnius import autoclass
     Intent = autoclass("android.content.Intent")
     Uri = autoclass("android.net.Uri")
@@ -130,7 +127,6 @@ def uninstall_on_android(package):
 
 
 def app_settings_on_android(package):
-    """真机上点「去设置」：跳到这个 App 的系统详情页（看存储、清缓存都在那）。"""
     from jnius import autoclass
     Intent = autoclass("android.content.Intent")
     Uri = autoclass("android.net.Uri")
@@ -139,18 +135,23 @@ def app_settings_on_android(package):
     _android_activity().startActivity(intent)
 
 
-# ---------- 界面小零件 ----------
+# ---------- 小零件 ----------
 def left_label(text, size, color, bold=False):
-    """左对齐的文字标签（宽度变化时自动跟着变）。"""
     lbl = Label(text=text, color=color, font_size=dp(size), bold=bold,
                 halign="left", valign="middle", size_hint_y=None, height=dp(size + 14))
     lbl.bind(width=lambda w, v: setattr(w, "text_size", (v, None)))
     return lbl
 
 
-class RoundCard(BoxLayout):
-    """白色圆角卡片。"""
+def wrap_label(text, size, color):
+    lbl = Label(text=text, color=color, font_size=dp(size),
+                halign="left", valign="top", size_hint_y=None)
+    lbl.bind(width=lambda w, v: setattr(w, "text_size", (v, None)),
+             texture_size=lambda w, v: setattr(w, "height", v[1]))
+    return lbl
 
+
+class RoundCard(BoxLayout):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         with self.canvas.before:
@@ -165,7 +166,7 @@ class RoundCard(BoxLayout):
 
 
 class Avatar(FloatLayout):
-    """圆形头像：彩色圆 + 名字第一个字。"""
+    """没有系统图标时的首字头像。"""
 
     def __init__(self, letter, color, size=dp(46), **kwargs):
         super().__init__(size_hint=(None, None), size=(size, size), **kwargs)
@@ -187,20 +188,29 @@ class Avatar(FloatLayout):
 
 
 class AppTile(ButtonBehavior, FloatLayout):
-    """清爽桌面上的一个 App：圆形图标（首字）+ 名字，点一下打开。"""
+    """一个应用：优先显示系统原生图标；短按打开，长按弹菜单。"""
 
-    def __init__(self, app, on_open=None, **kwargs):
+    def __init__(self, app, on_open=None, on_long=None, **kwargs):
         super().__init__(size_hint=(None, None), size=(dp(74), dp(88)), **kwargs)
         self.app = app
         self._on_open = on_open
+        self._on_long = on_long
+        self._long_fired = False
+        self._long_event = None
         color = CATEGORY_COLORS.get(app["category"], CATEGORY_COLORS["其他"])
-        self.avatar = Avatar(app["name"][:1], color, size=dp(46))
+        icon = app.get("icon_path")
+        if icon and os.path.isfile(icon):
+            self.avatar = Image(source=icon, size_hint=(None, None), size=(dp(46), dp(46)),
+                                allow_stretch=True, keep_ratio=True)
+        else:
+            self.avatar = Avatar(app["name"][:1], color, size=dp(46))
         self.name = Label(text=app["name"], color=TEXT, font_size=dp(11),
                           halign="center", valign="middle",
                           shorten=True, shorten_from="center", size_hint=(None, None))
         self.add_widget(self.avatar)
         self.add_widget(self.name)
         self.bind(pos=self._layout, size=self._layout)
+        self.bind(on_press=self._press, on_release=self._release)
         self._layout()
 
     def _layout(self, *args):
@@ -210,43 +220,64 @@ class AppTile(ButtonBehavior, FloatLayout):
         self.name.pos = (self.x, self.y + dp(2))
         self.name.text_size = (self.width, dp(18))
 
-    def on_release(self):
-        if self._on_open:
+    def _press(self, *args):
+        self._long_fired = False
+        self._long_event = Clock.schedule_once(lambda dt: self._long(), 0.65)
+
+    def _release(self, *args):
+        if self._long_event:
+            self._long_event.cancel()
+            self._long_event = None
+        if not self._long_fired and self._on_open:
             self._on_open(self.app)
+
+    def _long(self, *args):
+        self._long_fired = True
+        if self._on_long:
+            self._on_long(self.app)
 
 
 class TabButton(Button):
-    """顶部两个切换按钮：清爽桌面 / 清理建议。"""
-
-    def __init__(self, text, active=False, **kwargs):
-        super().__init__(text=text, font_size=dp(15), bold=active,
+    def __init__(self, text, active=False, size=dp(12), **kwargs):
+        super().__init__(text=text, font_size=size, bold=active,
                          background_normal="", background_down="", background_color=(1, 1, 1, 0),
                          color=ACCENT if active else SUB, **kwargs)
 
 
 class CleanupRow(BoxLayout):
-    """清理页的一行：头像 + 名字/说明 + 右边一个按钮。"""
+    """清理页一行：图标 + 名字/说明 + 去设置/去卸载两个按钮。"""
 
-    def __init__(self, app, subtitle, action_text, on_action, **kwargs):
+    def __init__(self, app, subtitle, on_settings, on_uninstall, **kwargs):
         super().__init__(orientation="horizontal", size_hint_y=None, height=dp(62),
-                         spacing=dp(10), padding=[0, dp(6), 0, dp(6)], **kwargs)
+                         spacing=dp(8), padding=[0, dp(6), 0, dp(6)], **kwargs)
         color = CATEGORY_COLORS.get(app["category"], CATEGORY_COLORS["其他"])
-        self.add_widget(Avatar(app["name"][:1], color, size=dp(40)))
+        icon = app.get("icon_path")
+        if icon and os.path.isfile(icon):
+            self.add_widget(Image(source=icon, size_hint=(None, None), size=(dp(40), dp(40))))
+        else:
+            self.add_widget(Avatar(app["name"][:1], color, size=dp(40)))
 
         middle = BoxLayout(orientation="vertical")
         middle.add_widget(Label(text=app["name"], color=TEXT, font_size=dp(14), bold=True,
                                 halign="left", valign="middle", size_hint_y=None, height=dp(22),
-                                text_size=(dp(150), dp(22)), shorten=True))
-        middle.add_widget(Label(text=subtitle, color=SUB, font_size=dp(12),
+                                text_size=(dp(140), dp(22)), shorten=True))
+        middle.add_widget(Label(text=subtitle, color=SUB, font_size=dp(11),
                                 halign="left", valign="middle", size_hint_y=None, height=dp(18),
-                                text_size=(dp(150), dp(18)), shorten=True))
+                                text_size=(dp(140), dp(18)), shorten=True))
         self.add_widget(middle)
 
-        button = Button(text=action_text, font_size=dp(12), color=(1, 1, 1, 1),
-                        background_normal="", background_down="", background_color=ACCENT,
-                        size_hint=(None, None), size=(dp(66), dp(34)))
-        button.bind(on_release=lambda *a: on_action(app))
-        self.add_widget(button)
+        for text, cb in (("去设置", on_settings), ("去卸载", on_uninstall)):
+            b = Button(text=text, font_size=dp(11), color=(1, 1, 1, 1),
+                       background_normal="", background_down="", background_color=ACCENT,
+                       size_hint=(None, None), size=(dp(56), dp(32)))
+            b.bind(on_release=lambda *a, f=cb, p=app["package"]: f(p))
+            self.add_widget(b)
+
+
+class CrashScreen(ScrollView):
+    def __init__(self, text, **kwargs):
+        super().__init__(do_scroll_x=False, **kwargs)
+        self.add_widget(wrap_label(text, 12, RED))
 
 
 # ---------- 主页 ----------
@@ -254,8 +285,14 @@ class HomeScreen(BoxLayout):
     def __init__(self, **kwargs):
         super().__init__(orientation="vertical", **kwargs)
         self.apps = scanner.get_installed_apps()
+        self.groups_data = groups.load()
+        self.desktop_mode = "type"     # type / usage / group
+        self.clean_mode = "name"       # name / size / usage
+        self.search_text = ""
+        self.current_tab = "desktop"
+        self._pages = {}
+        self._search_event = None
 
-        # 顶部标题
         header = BoxLayout(orientation="vertical", size_hint_y=None, height=dp(78),
                            padding=[dp(20), dp(16), dp(20), 0], spacing=dp(2))
         header.add_widget(left_label("桌面管家", 24, TEXT, bold=True))
@@ -263,10 +300,9 @@ class HomeScreen(BoxLayout):
         header.add_widget(left_label(f"已扫描 {len(self.apps)} 个应用 · 代码 {code_ver}", 12, SUB))
         self.add_widget(header)
 
-        # 两个切换按钮
         tabs = BoxLayout(size_hint_y=None, height=dp(42), padding=[dp(20), 0, dp(20), 0], spacing=dp(6))
-        self.tab_desktop = TabButton("清爽桌面", True, on_release=lambda *a: self.switch("desktop"))
-        self.tab_cleanup = TabButton("清理建议", False, on_release=lambda *a: self.switch("cleanup"))
+        self.tab_desktop = TabButton("清爽桌面", True, font_size=dp(15), on_release=lambda *a: self.switch("desktop"))
+        self.tab_cleanup = TabButton("清理建议", False, font_size=dp(15), on_release=lambda *a: self.switch("cleanup"))
         tabs.add_widget(self.tab_desktop)
         tabs.add_widget(self.tab_cleanup)
         self.add_widget(tabs)
@@ -275,19 +311,23 @@ class HomeScreen(BoxLayout):
         self.add_widget(self.content)
         self.switch("desktop")
 
-    # ----- 切换页面 -----
+    # 切换只显示已建好的页面，不再每次重建（解决卡顿）
     def switch(self, tab):
+        self.current_tab = tab
         self.tab_desktop.bold = tab == "desktop"
         self.tab_desktop.color = ACCENT if tab == "desktop" else SUB
         self.tab_cleanup.bold = tab == "cleanup"
         self.tab_cleanup.color = ACCENT if tab == "cleanup" else SUB
         self.content.clear_widgets()
-        if tab == "desktop":
-            self.content.add_widget(self._desktop_page())
-        else:
-            self.content.add_widget(self._cleanup_page())
+        if tab not in self._pages:
+            self._pages[tab] = self._desktop_page() if tab == "desktop" else self._cleanup_page()
+        self.content.add_widget(self._pages[tab])
 
-    # ----- 清爽桌面页 -----
+    def _invalidate(self):
+        self._pages.clear()
+        self.switch(self.current_tab)
+
+    # ----- 清爽桌面 -----
     def _desktop_page(self):
         scroll = ScrollView(do_scroll_x=False)
         box = BoxLayout(orientation="vertical", padding=[dp(16), dp(8), dp(16), dp(24)],
@@ -295,28 +335,62 @@ class HomeScreen(BoxLayout):
         box.bind(minimum_height=box.setter("height"))
 
         if len(self.apps) <= 3:
-            # 扫到的应用特别少：多半是手机没给「读取应用列表」权限，把提示和调试信息显示出来
             info = (
                 "只扫到 %d 个应用，多半是手机没给「读取应用列表」权限。\n"
                 "开启方法（荣耀/华为）：设置 → 应用 → 权限管理 → 右上角三个点 → 设置 → 关闭「权限精简显示」"
                 "→ 返回，找到「读取应用列表」→ 允许「桌面管家」→ 关掉 App 重开。\n"
                 "调试信息：%s" % (len(self.apps), scanner.LAST_SCAN_DEBUG)
             )
-            hint = Label(text=info, color=(0.85, 0.15, 0.15, 1), font_size=dp(12),
-                         halign="left", valign="top", size_hint_y=None)
-            hint.bind(width=lambda w, v: setattr(w, "text_size", (v, None)),
-                      texture_size=lambda w, v: setattr(w, "height", v[1]))
-            box.add_widget(hint)
+            box.add_widget(wrap_label(info, 12, RED))
 
-        for category, items in cleanup.group_by_category(self.apps):
-            box.add_widget(left_label(f"{category}  ·  {len(items)} 个", 13, SUB, bold=True))
+        # 一行小标签：三种整理方式 + 一键整理
+        bar = BoxLayout(size_hint_y=None, height=dp(36), spacing=dp(4))
+        for name, mode in (("类型", "type"), ("频率", "usage"), ("自定义分组", "group")):
+            b = TabButton(name, active=(self.desktop_mode == mode), size=dp(12))
+            b.bind(on_release=lambda *a, m=mode: self._set_desktop_mode(m))
+            bar.add_widget(b)
+        organize = Button(text="一键整理", font_size=dp(12), color=(1, 1, 1, 1),
+                          background_normal="", background_down="", background_color=ACCENT,
+                          size_hint=(None, None), size=(dp(76), dp(32)))
+        organize.bind(on_release=lambda *a: self._one_key_organize())
+        bar.add_widget(organize)
+        box.add_widget(bar)
 
+        if self.desktop_mode == "usage" and not scanner.USAGE_STATS:
+            tip = BoxLayout(orientation="vertical", size_hint_y=None, height=dp(90), spacing=dp(4))
+            tip.add_widget(wrap_label("还没读到使用记录：需要在系统设置里开启「使用情况访问」权限，才能按频率排。", 12, SUB))
+            btn = Button(text="去开启使用记录权限", font_size=dp(12), size_hint=(None, None),
+                         size=(dp(180), dp(34)), background_color=ACCENT)
+            btn.bind(on_release=lambda *a: scanner.open_usage_access_settings())
+            tip.add_widget(btn)
+            box.add_widget(tip)
+
+        sections = []
+        if self.desktop_mode == "type":
+            sections = cleanup.group_by_category(self.apps)
+        elif self.desktop_mode == "usage":
+            def last_key(app):
+                u = scanner.USAGE_STATS.get(app["package"])
+                return u.get("last_used", 0) if u else 0
+            ordered = sorted(self.apps, key=last_key, reverse=True)
+            sections = [("按使用频率", ordered)] if ordered else []
+        else:
+            names = list(self.groups_data["groups"]) + ["未分组"]
+            for gname in names:
+                items = [a for a in self.apps if groups.group_of(self.groups_data, a["package"]) == gname]
+                if gname == "未分组":
+                    items = [a for a in self.apps if not groups.group_of(self.groups_data, a["package"])]
+                if items:
+                    sections.append((gname, items))
+
+        for title, items in sections:
+            box.add_widget(left_label(f"{title}  ·  {len(items)} 个", 13, SUB, bold=True))
             card = RoundCard(orientation="vertical", padding=[dp(10), dp(12), dp(10), dp(12)],
                              size_hint_y=None)
             grid = GridLayout(cols=4, spacing=[dp(4), dp(10)], size_hint_y=None)
             grid.bind(minimum_height=grid.setter("height"))
             for app in items:
-                grid.add_widget(AppTile(app, on_open=self._open_app))
+                grid.add_widget(AppTile(app, on_open=self._open_app, on_long=self._long_menu))
             card.add_widget(grid)
             card.bind(minimum_height=card.setter("height"))
             box.add_widget(card)
@@ -324,54 +398,84 @@ class HomeScreen(BoxLayout):
         scroll.add_widget(box)
         return scroll
 
-    # ----- 清理建议页 -----
+    def _set_desktop_mode(self, mode):
+        self.desktop_mode = mode
+        self._invalidate()
+
+    # ----- 清理建议 -----
     def _cleanup_page(self):
         scroll = ScrollView(do_scroll_x=False)
         box = BoxLayout(orientation="vertical", padding=[dp(16), dp(8), dp(16), dp(24)],
                         spacing=dp(10), size_hint_y=None)
         box.bind(minimum_height=box.setter("height"))
 
-        unused = cleanup.unused_apps(self.apps)
-        ranked = cleanup.space_ranking(self.apps)[:8]
+        search = TextInput(text=self.search_text, hint_text="搜索应用名 / 包名，直接找到要清理的应用",
+                           font_size=dp(13), size_hint_y=None, height=dp(42),
+                           background_color=(1, 1, 1, 1), foreground_color=TEXT)
+        search.bind(text=self._on_search)
+        box.add_widget(search)
 
-        # 真机上暂时没有大小 / 使用时长数据：列出所有应用，点「去设置」照样能看存储、清缓存、卸载
-        if not unused and not ranked:
-            box.add_widget(left_label("真机第一版还没有大小/使用时长数据，这里列出所有应用；点「去设置」可看存储、清缓存或卸载", 12, SUB))
-            card_all = RoundCard(orientation="vertical", padding=[dp(14), dp(8), dp(14), dp(8)],
-                                 size_hint_y=None, spacing=dp(2))
-            for app in self.apps:
-                card_all.add_widget(CleanupRow(app, app["category"], "去设置", self._go_settings))
-            card_all.bind(minimum_height=card_all.setter("height"))
-            box.add_widget(card_all)
-            scroll.add_widget(box)
-            return scroll
+        bar = BoxLayout(size_hint_y=None, height=dp(36), spacing=dp(4))
+        for name, mode in (("名称", "name"), ("容量", "size"), ("多久没用", "usage")):
+            b = TabButton(name, active=(self.clean_mode == mode), size=dp(12))
+            b.bind(on_release=lambda *a, m=mode: self._set_clean_mode(m))
+            bar.add_widget(b)
+        refresh = Button(text="刷新数据", font_size=dp(12), color=(1, 1, 1, 1),
+                         background_normal="", background_down="", background_color=ACCENT,
+                         size_hint=(None, None), size=(dp(76), dp(32)))
+        refresh.bind(on_release=lambda *a: self._refresh())
+        bar.add_widget(refresh)
+        box.add_widget(bar)
 
-        # 很久没用的
-        box.add_widget(left_label(f"很久没用的应用（超过 {cleanup.UNUSED_DAYS} 天） · {len(unused)} 个", 13, SUB, bold=True))
-        card = RoundCard(orientation="vertical", padding=[dp(14), dp(8), dp(14), dp(8)],
-                         size_hint_y=None, spacing=dp(2))
-        if not unused:
-            card.add_widget(left_label("这一版真机还没接入「多久没用」的数据，下一版补上；电脑预览里有演示数据", 12, SUB))
-        for app in unused:
-            subtitle = f"{app['days_unused']} 天没用 · {app['size_mb']} MB"
-            card.add_widget(CleanupRow(app, subtitle, "去卸载", self._go_uninstall))
-        card.bind(minimum_height=card.setter("height"))
-        box.add_widget(card)
-
-        # 占空间排行
-        box.add_widget(left_label(f"占空间排行 · 共 {cleanup.total_size_mb(self.apps)} MB", 13, SUB, bold=True))
-        card2 = RoundCard(orientation="vertical", padding=[dp(14), dp(8), dp(14), dp(8)],
-                          size_hint_y=None, spacing=dp(2))
-        if not ranked:
-            card2.add_widget(left_label("这一版真机还没接入「占用空间」的数据，下一版补上", 12, SUB))
-        for app in ranked:
-            subtitle = f"{app['size_mb']} MB · {app['category']}"
-            card2.add_widget(CleanupRow(app, subtitle, "去设置", self._go_settings))
-        card2.bind(minimum_height=card2.setter("height"))
-        box.add_widget(card2)
+        self._clean_list_box = BoxLayout(orientation="vertical", size_hint_y=None, spacing=dp(10))
+        self._clean_list_box.bind(minimum_height=self._clean_list_box.setter("height"))
+        box.add_widget(self._clean_list_box)
+        self._fill_clean_list()
 
         scroll.add_widget(box)
         return scroll
+
+    def _fill_clean_list(self):
+        lst = self._clean_list_box
+        lst.clear_widgets()
+        kw = self.search_text.strip().lower()
+        items = [a for a in self.apps
+                 if not kw or kw in a["name"].lower() or kw in a["package"].lower()]
+        if self.clean_mode == "size":
+            items.sort(key=lambda a: (a.get("size_mb") is None, -(a.get("size_mb") or 0)))
+        elif self.clean_mode == "usage":
+            items.sort(key=lambda a: (a.get("days_unused") is None, -(a.get("days_unused") or 0)))
+        else:
+            items.sort(key=lambda a: a["name"])
+
+        card = RoundCard(orientation="vertical", padding=[dp(14), dp(8), dp(14), dp(8)],
+                         size_hint_y=None, spacing=dp(2))
+        if not items:
+            card.add_widget(left_label("没有找到匹配的应用", 13, SUB))
+        for app in items:
+            if self.clean_mode == "size":
+                subtitle = ("%s MB · %s" % (app.get("size_mb"), app["category"])) if app.get("size_mb") is not None else "大小未知"
+            elif self.clean_mode == "usage":
+                subtitle = ("%s 天没用" % app["days_unused"]) if app.get("days_unused") is not None else "使用时长未知"
+            else:
+                subtitle = app["category"] + ((" · %s MB" % app["size_mb"]) if app.get("size_mb") is not None else "")
+            card.add_widget(CleanupRow(app, subtitle, self._settings_pkg, self._uninstall_pkg))
+        card.bind(minimum_height=card.setter("height"))
+        lst.add_widget(card)
+
+    def _on_search(self, widget, text):
+        self.search_text = text
+        if self._search_event:
+            self._search_event.cancel()
+        self._search_event = Clock.schedule_once(lambda dt: self._fill_clean_list(), 0.15)
+
+    def _set_clean_mode(self, mode):
+        self.clean_mode = mode
+        self._invalidate()
+
+    def _refresh(self):
+        self.apps = scanner.get_installed_apps()
+        self._invalidate()
 
     # ----- 点击动作 -----
     def _is_android(self):
@@ -387,29 +491,105 @@ class HomeScreen(BoxLayout):
         else:
             self._popup(f"手机上点「{app['name']}」会直接打开这个 App")
 
-    def _go_uninstall(self, app):
+    def _settings_pkg(self, package):
         if self._is_android():
-            uninstall_on_android(app["package"])
+            app_settings_on_android(package)
         else:
-            self._popup(f"手机上会跳到「{app['name']}」的系统卸载确认页")
+            self._popup("手机上会跳到这个应用在系统里的详情页")
+
+    def _uninstall_pkg(self, package):
+        if self._is_android():
+            uninstall_on_android(package)
+        else:
+            self._popup("手机上会跳到系统的卸载确认页")
 
     def _go_settings(self, app):
-        if self._is_android():
-            app_settings_on_android(app["package"])
+        self._settings_pkg(app["package"])
+
+    def _go_uninstall(self, app):
+        self._uninstall_pkg(app["package"])
+
+    # ----- 长按菜单 -----
+    def _long_menu(self, app):
+        content = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(10))
+        popup = Popup(title=app["name"], content=content, size_hint=(0.78, 0.56))
+        for label, action in (
+            ("打开应用", lambda: self._open_app(app)),
+            ("选分组", lambda: self._choose_group(app)),
+            ("去系统设置", lambda: self._settings_pkg(app["package"])),
+            ("去卸载", lambda: self._uninstall_pkg(app["package"])),
+        ):
+            b = Button(text=label, font_size=dp(14), size_hint_y=None, height=dp(42))
+            b.bind(on_release=lambda *a, f=action: (popup.dismiss(), f()))
+            content.add_widget(b)
+        popup.open()
+
+    def _choose_group(self, app):
+        content = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(10))
+        popup = Popup(title="放进哪个分组", content=content, size_hint=(0.78, 0.62))
+        for gname in self.groups_data["groups"] + ["取消分组", "新建分组…"]:
+            b = Button(text=gname, font_size=dp(14), size_hint_y=None, height=dp(40))
+            b.bind(on_release=lambda *a, g=gname: (popup.dismiss(), self._set_group(app, g)))
+            content.add_widget(b)
+        popup.open()
+
+    def _set_group(self, app, gname):
+        if gname == "新建分组…":
+            self._new_group(app)
+            return
+        if gname == "取消分组":
+            groups.set_group(self.groups_data, app["package"], None)
         else:
-            self._popup(f"手机上会跳到「{app['name']}」的系统设置页（存储 / 清缓存）")
+            groups.set_group(self.groups_data, app["package"], gname)
+        self._invalidate()
 
+    def _new_group(self, app):
+        ti = TextInput(hint_text="输入新分组名，比如「出差用」", font_size=dp(14),
+                       size_hint_y=None, height=dp(44))
+        content = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(10))
+        content.add_widget(ti)
+        popup = Popup(title="新建分组", content=content, size_hint=(0.8, 0.34))
 
-class CrashScreen(ScrollView):
-    """出错时把错误信息显示在屏幕上（方便截图发给 AI 看），不再直接闪退。"""
+        def confirm(*a):
+            name = groups.add_group(self.groups_data, ti.text)
+            popup.dismiss()
+            if name:
+                groups.set_group(self.groups_data, app["package"], name)
+                self._invalidate()
 
-    def __init__(self, text, **kwargs):
-        super().__init__(do_scroll_x=False, **kwargs)
-        lbl = Label(text=text, color=(0.85, 0.15, 0.15, 1), font_size=dp(12),
-                    halign="left", valign="top", size_hint_y=None)
-        lbl.bind(width=lambda w, v: setattr(w, "text_size", (v, None)),
-                 texture_size=lambda w, v: setattr(w, "height", v[1]))
-        self.add_widget(lbl)
+        b = Button(text="创建并放入", font_size=dp(14), size_hint_y=None, height=dp(42))
+        b.bind(on_release=confirm)
+        content.add_widget(b)
+        popup.open()
+
+    # ----- 一键整理 -----
+    def _one_key_organize(self):
+        lines = ["桌面管家 · 整理清单", "（照着这份清单，在手机桌面上手动把应用拖进对应文件夹）", ""]
+        for title, items in cleanup.group_by_category(self.apps):
+            lines.append("【%s】%s" % (title, "、".join(a["name"] for a in items)))
+        for gname in self.groups_data["groups"]:
+            picked = [a for a in self.apps if groups.group_of(self.groups_data, a["package"]) == gname]
+            if picked:
+                lines.append("【自定义：%s】%s" % (gname, "、".join(a["name"] for a in picked)))
+        text = "\n".join(lines)
+
+        content = BoxLayout(orientation="vertical", spacing=dp(6), padding=dp(8))
+        popup = Popup(title="一键整理清单", content=content, size_hint=(0.9, 0.78))
+        sv = ScrollView()
+        sv.add_widget(wrap_label(text, 13, TEXT))
+        content.add_widget(sv)
+        b = Button(text="复制清单到剪贴板", font_size=dp(14), size_hint_y=None, height=dp(44))
+
+        def do_copy(*a):
+            try:
+                Clipboard.copy(text)
+                b.text = "已复制，去微信/备忘录粘贴吧"
+            except Exception:
+                b.text = "复制失败，可直接截图清单"
+
+        b.bind(on_release=do_copy)
+        content.add_widget(b)
+        popup.open()
 
 
 class DesktopKeeperApp(App):
@@ -425,7 +605,6 @@ class DesktopKeeperApp(App):
             return CrashScreen(tb)
 
     def on_start(self):
-        # 测试用：DESKTOP_KEEPER_SNAP=1 时自动截一张图然后退出
         if os.environ.get("DESKTOP_KEEPER_SNAP") == "1":
             Clock.schedule_once(self._snap, 2.5)
 
