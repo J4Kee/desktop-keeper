@@ -89,17 +89,71 @@ from kivy.uix.widget import Widget
 from desktopkeeper import cleanup, groups, scanner
 
 # ---------- 配色（全局统一，所有弹窗/按钮/文字都从这里取） ----------
-BG = (0.957, 0.965, 0.980, 1)       # 页面浅灰底
-CARD = (1, 1, 1, 1)                  # 卡片/弹窗白底
-TEXT = (0.13, 0.16, 0.22, 1)        # 主文字 深灰
-SUB = (0.47, 0.52, 0.58, 1)         # 次要文字 灰
-ACCENT = (0.20, 0.47, 0.94, 1)      # 主色 蓝（主按钮/高亮）
-ACCENT_DARK = (0.14, 0.36, 0.78, 1) # 主色深（按下态）
-RED = (0.85, 0.15, 0.15, 1)         # 危险 红
-DIVIDER = (0.89, 0.91, 0.94, 1)     # 分隔线 浅灰
-BTN_LIGHT = (0.93, 0.95, 0.97, 1)   # 次要按钮底 浅灰
-FIELD_BG = (0.97, 0.98, 0.99, 1)    # 输入框底
+# 两套主题：切换时重新绑定这些全局常量，并重建界面让所有 widget 按新色生成。
+_THEMES = {
+    "light": dict(
+        BG=(0.957, 0.965, 0.980, 1), CARD=(1, 1, 1, 1),
+        TEXT=(0.13, 0.16, 0.22, 1), SUB=(0.47, 0.52, 0.58, 1),
+        ACCENT=(0.20, 0.47, 0.94, 1), ACCENT_DARK=(0.14, 0.36, 0.78, 1),
+        RED=(0.85, 0.15, 0.15, 1), DIVIDER=(0.89, 0.91, 0.94, 1),
+        BTN_LIGHT=(0.93, 0.95, 0.97, 1), FIELD_BG=(0.97, 0.98, 0.99, 1),
+    ),
+    "dark": dict(
+        BG=(0.09, 0.10, 0.12, 1), CARD=(0.15, 0.17, 0.20, 1),
+        TEXT=(0.92, 0.93, 0.95, 1), SUB=(0.62, 0.66, 0.72, 1),
+        ACCENT=(0.36, 0.63, 1.00, 1), ACCENT_DARK=(0.26, 0.49, 0.88, 1),
+        RED=(0.95, 0.32, 0.32, 1), DIVIDER=(0.27, 0.30, 0.35, 1),
+        BTN_LIGHT=(0.22, 0.25, 0.29, 1), FIELD_BG=(0.20, 0.22, 0.26, 1),
+    ),
+}
+THEME = "light"
+
+# 默认浅色，先绑定一次（build 时按配置文件再绑定）
+BG, CARD, TEXT, SUB = (0, 0, 0, 0), (0, 0, 0, 0), (0, 0, 0, 0), (0, 0, 0, 0)
+ACCENT, ACCENT_DARK, RED = (0, 0, 0, 0), (0, 0, 0, 0), (0, 0, 0, 0)
+DIVIDER, BTN_LIGHT, FIELD_BG = (0, 0, 0, 0), (0, 0, 0, 0), (0, 0, 0, 0)
 WHITE = (1, 1, 1, 1)
+
+
+def apply_theme(name):
+    """按主题名重新绑定全局配色常量（widget 创建时读这些值）。"""
+    global THEME, BG, CARD, TEXT, SUB, ACCENT, ACCENT_DARK, RED, DIVIDER, BTN_LIGHT, FIELD_BG
+    THEME = name if name in _THEMES else "light"
+    p = _THEMES[THEME]
+    BG, CARD, TEXT, SUB = p["BG"], p["CARD"], p["TEXT"], p["SUB"]
+    ACCENT, ACCENT_DARK, RED = p["ACCENT"], p["ACCENT_DARK"], p["RED"]
+    DIVIDER, BTN_LIGHT, FIELD_BG = p["DIVIDER"], p["BTN_LIGHT"], p["FIELD_BG"]
+
+
+def _theme_file():
+    """主题配置文件路径：用 App 的私有目录，不进项目、不进 Git。"""
+    try:
+        from kivy.app import App as _App
+        app = _App.get_running_app()
+        if app is not None and getattr(app, "user_data_dir", None):
+            return os.path.join(app.user_data_dir, "theme.txt")
+    except Exception:
+        pass
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "_theme_local.txt")
+
+
+def load_theme():
+    try:
+        with open(_theme_file(), encoding="utf-8") as f:
+            apply_theme(f.read().strip())
+    except Exception:
+        apply_theme("light")
+
+
+def save_theme(name):
+    try:
+        with open(_theme_file(), "w", encoding="utf-8") as f:
+            f.write(name)
+    except Exception:
+        pass
+
+
+apply_theme("light")
 
 CATEGORY_COLORS = {
     "社交": (0.20, 0.62, 0.45, 1),
@@ -318,24 +372,30 @@ class SelectBadge(Widget):
             self._ellipse = Ellipse()
             self._white_color = Color(*self._WHITE_BORDER)
             self._line = Line(width=dp(1.2))  # 单层细白边，不再双圈
-        self._check = Label(text="✓", color=WHITE, bold=True,
-                            font_size=dp(10), halign="center", valign="middle")
-        self.add_widget(self._check)
+            # 勾用两段线画在圈内，不用 Label（字符基线会让勾飘到圈外）
+            # 注意：必须在 with self.canvas 里创建，否则对象不会画到屏幕上
+            self._check_color = Color(1, 1, 1, 0)
+            self._check_line = Line(width=dp(1.6), cap="round", joint="round")
         self.bind(pos=self._redraw, size=self._redraw)
         self.set_selected(selected)
 
     def set_selected(self, value):
         self.selected = bool(value)
         self._fill.rgba = (*ACCENT[:3], 1) if self.selected else self._UNSELECTED_FILL
-        self._check.opacity = 1 if self.selected else 0
+        self._check_color.a = 1 if self.selected else 0
 
     def _redraw(self, *args):
         self._ellipse.pos = self.pos
         self._ellipse.size = self.size
-        self._line.circle = (self.center_x, self.center_y, self.width / 2)
-        self._check.pos = (self.x, self.y - dp(1))
-        self._check.size = self.size
-        self._check.text_size = self.size
+        r = self.width / 2
+        cx, cy = self.center_x, self.center_y
+        self._line.circle = (cx, cy, r)
+        # 勾居中在圈内：左短臂 → 低谷 → 右长臂，整体缩在半径 0.5r 内
+        self._check_line.points = [
+            cx - r * 0.42, cy + r * 0.02,
+            cx - r * 0.10, cy - r * 0.32,
+            cx + r * 0.48, cy + r * 0.38,
+        ]
 
 
 class AppTile(ButtonBehavior, FloatLayout):
@@ -551,7 +611,13 @@ class HomeScreen(BoxLayout):
 
         header = BoxLayout(orientation="vertical", size_hint_y=None, height=dp(78),
                            padding=[dp(20), dp(16), dp(20), 0], spacing=dp(2))
-        header.add_widget(left_label("桌面管家", 24, TEXT, bold=True))
+        title_row = BoxLayout(orientation="horizontal", size_hint_y=None, height=dp(34))
+        title_row.add_widget(left_label("桌面管家", 24, TEXT, bold=True))
+        theme_btn = ui_button("夜间" if THEME == "light" else "日间", 34, kind="light",
+                              font_size=dp(12), size_hint=(None, None), size=(dp(52), dp(34)))
+        theme_btn.bind(on_release=lambda *a: self._toggle_theme())
+        title_row.add_widget(theme_btn)
+        header.add_widget(title_row)
         code_ver = os.environ.get("DESKTOP_KEEPER_CODE", "本地")
         icon_count = scanner.LAST_SCAN_DEBUG.get("icon_count", "?")
         header.add_widget(left_label(f"已扫描 {len(self.apps)} 个应用 · 图标 {icon_count} · 代码 {code_ver}", 12, SUB))
@@ -670,6 +736,41 @@ class HomeScreen(BoxLayout):
         self._pages.clear()
         self.switch(self.current_tab)
 
+    def _toggle_theme(self):
+        """切换深色/浅色：保存当前状态 → 换配色 → 重建根界面，所有 widget 按新色生成。"""
+        new = "dark" if THEME == "light" else "light"
+        save_theme(new)
+        apply_theme(new)
+        # 保存会丢的状态
+        state = dict(
+            desktop_mode=self.desktop_mode,
+            clean_mode=self.clean_mode,
+            group_subtab=self.group_subtab,
+            search_text=self.search_text,
+            current_tab=self.current_tab,
+            multi_select=self.multi_select,
+            selected=set(self.selected_packages),
+        )
+        app = App.get_running_app()
+        if app is None:
+            return
+        Window.clearcolor = BG
+        holder = getattr(app, "root_holder", None)
+        if holder is None:
+            return
+        holder.clear_widgets()
+        fresh = HomeScreen()
+        fresh.desktop_mode = state["desktop_mode"]
+        fresh.clean_mode = state["clean_mode"]
+        fresh.group_subtab = state["group_subtab"]
+        fresh.search_text = state["search_text"]
+        fresh.selected_packages = state["selected"]
+        fresh.multi_select = state["multi_select"]
+        fresh._pages.clear()
+        fresh.switch(state["current_tab"])
+        fresh._update_multi_bar()
+        holder.add_widget(fresh)
+
     def _show_mode(self, tab, buttons):
         """切换模式：命中缓存瞬间显示（不卡），未命中才在展示区转圈后构建。
         快速连点只会构建一次目标模式，不会堆积重建任务。"""
@@ -702,6 +803,8 @@ class HomeScreen(BoxLayout):
     # ----- 清爽桌面 -----
     def _desktop_page(self):
         self._visible_tiles = []
+        # 外层：标签栏固定在上，只有下面的 App 列表滚动（下滑不隐藏标签）
+        outer = BoxLayout(orientation="vertical")
         scroll = ScrollView(do_scroll_x=False)
         box = BoxLayout(orientation="vertical", padding=[dp(16), dp(8), dp(16), dp(24)],
                         spacing=dp(10), size_hint_y=None)
@@ -717,7 +820,8 @@ class HomeScreen(BoxLayout):
             box.add_widget(wrap_label(info, 12, RED))
 
         # 一行小标签：三种整理方式。一键整理先停用，代码保留在文件末尾注释
-        bar = BoxLayout(size_hint_y=None, height=dp(36), spacing=dp(4))
+        bar = BoxLayout(size_hint_y=None, height=dp(36), spacing=dp(4),
+                        padding=[dp(16), 0, dp(16), 0])
         self._mode_buttons = {}
         for name, mode in (("按类型", "type"), ("按频率", "usage"), ("自定义分组", "group")):
             b = TabButton(name, active=(self.desktop_mode == mode), size=dp(12))
@@ -739,7 +843,7 @@ class HomeScreen(BoxLayout):
             multi_btn._is_multi_btn = True
             self._multi_btn = multi_btn
             bar.add_widget(multi_btn)
-        box.add_widget(bar)
+        outer.add_widget(bar)  # 固定栏，不随列表滚动
 
         if len(self.apps) > 3 and scanner.LAST_SCAN_DEBUG.get("icon_count", 0) == 0:
             box.add_widget(wrap_label(
@@ -758,7 +862,8 @@ class HomeScreen(BoxLayout):
         sections = []
         if self.desktop_mode == "group":
             # 自定义分组里只有两个子标签：未分组 / 已分组。文件夹不是标签，是已分组页里的标题。
-            subbar = BoxLayout(size_hint_y=None, height=dp(34), spacing=dp(4))
+            subbar = BoxLayout(size_hint_y=None, height=dp(34), spacing=dp(4),
+                               padding=[dp(16), 0, dp(16), 0])
             self._group_sub_buttons = {}
             for name, view in (("未分组", "ungrouped"), ("已分组", "grouped")):
                 b = TabButton(name, active=(self.group_subtab == view), size=dp(12))
@@ -770,7 +875,7 @@ class HomeScreen(BoxLayout):
                                    size_hint=(None, None), size=(dp(84), dp(30)))
                 manage.bind(on_release=lambda *a: self._manage_folders())
                 subbar.add_widget(manage)
-            box.add_widget(subbar)
+            outer.add_widget(subbar)  # 固定栏，不随列表滚动
 
             if self.group_subtab == "ungrouped":
                 items = [a for a in self.apps if not groups.group_of(self.groups_data, a["package"])]
@@ -832,7 +937,8 @@ class HomeScreen(BoxLayout):
             box.add_widget(card)
 
         scroll.add_widget(box)
-        return scroll
+        outer.add_widget(scroll)
+        return outer
 
     def _set_desktop_mode(self, mode):
         if mode == self.desktop_mode:
@@ -1381,22 +1487,77 @@ class DesktopKeeperApp(App):
     title = "桌面管家"
 
     def build(self):
+        load_theme()  # 读上次的主题（默认浅色）
         Window.clearcolor = BG
+        # 用一个容器包住主页，切主题时替换里面的 HomeScreen（保留状态）
+        self.root_holder = BoxLayout(orientation="vertical")
         try:
-            return HomeScreen()
+            self.root_holder.add_widget(HomeScreen())
         except Exception:
             tb = traceback.format_exc()
             save_crash(tb)
-            return CrashScreen(tb)
+            self.root_holder.add_widget(CrashScreen(tb))
+        return self.root_holder
 
     def on_start(self):
         if os.environ.get("DESKTOP_KEEPER_SNAP") == "1":
-            Clock.schedule_once(self._snap, 2.5)
+            self._snap_ready = False
+            Clock.schedule_once(self._snap, 2.0)
 
     def _snap(self, dt):
+        # 开发截图用：先按环境变量摆好界面，再截图退出。
+        # 不设 DESKTOP_KEEPER_SNAP_SETUP 时就是普通截图，不影响正常使用。
+        if not getattr(self, "_snap_ready", False):
+            self._snap_ready = True
+            self._snap_setup()
+            Clock.schedule_once(self._snap, 0.6)
+            return
         out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "preview.png")
         Window.screenshot(name=out)
         self.stop()
+
+    def _snap_setup(self):
+        """摆截图场景：dark（深色）/ multi（多选）/ scroll（滚到底），可组合。"""
+        setup = os.environ.get("DESKTOP_KEEPER_SNAP_SETUP", "")
+        if not setup:
+            return
+        root = getattr(self, "root_holder", None)
+        if root is None:
+            return
+
+        def find_home():
+            return next((w for w in root.children if isinstance(w, HomeScreen)), None)
+
+        home = find_home()
+        if home is None:
+            return
+        if "dark" in setup and THEME != "dark":
+            home._toggle_theme()          # 切主题会重建根界面，旧 home 作废
+            home = find_home()
+        elif "light" in setup and THEME != "light":
+            home._toggle_theme()
+            home = find_home()
+        if home is None:
+            return
+        if "multi" in setup:
+            home.desktop_mode = "group"
+            home.multi_select = True
+            home.selected_packages = {a["package"] for a in home.apps[:3]}
+            home._pages.clear()
+            home.switch("desktop")
+            home._update_multi_bar()
+        if "scroll" in setup:
+            def find_scroll(w):
+                if isinstance(w, ScrollView):
+                    return w
+                for c in getattr(w, "children", []):
+                    got = find_scroll(c)
+                    if got is not None:
+                        return got
+                return None
+            sv = find_scroll(home.content)
+            if sv is not None:
+                sv.scroll_y = 0
 
 
 if __name__ == "__main__":

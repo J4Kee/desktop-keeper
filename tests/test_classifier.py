@@ -36,6 +36,19 @@ class TestClassify(unittest.TestCase):
             ("计算器", "com.android.calculator2", "工具"),
             ("夸克", "com.quark.browser", "工具"),
             ("某个不认识的应用", "com.abc.xyz", "其他"),
+            # D27 新补的关键词：荣耀/华为自带 + 常见漏网
+            ("华为视频", "com.huawei.hwvideo", "视频娱乐"),
+            ("荣耀音乐", "com.hihonor.music", "视频娱乐"),
+            ("今日头条", "com.ss.android.article.news", "视频娱乐"),
+            ("番茄小说", "com.dragon.read", "视频娱乐"),
+            ("荣耀亲选", "com.hihonor.shop", "购物"),
+            ("应用锁", "com.huawei.applock", "工具"),
+            ("运动健康", "com.huawei.health", "工具"),
+            ("浙商银行", "com.czbank", "金融"),
+            ("花瓣地图", "com.huawei.maps", "出行"),
+            ("搜狗搜索", "com.sogou.search", "工具"),
+            ("多邻国", "com.duolingo", "学习办公"),
+            ("香肠派对", "com.join.sausage", "游戏"),
         ]
         for name, package, expected in cases:
             with self.subTest(app=name):
