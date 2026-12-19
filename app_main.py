@@ -71,7 +71,7 @@ from kivy.app import App
 from kivy.clock import Clock
 from kivy.core.clipboard import Clipboard
 from kivy.core.window import Window
-from kivy.graphics import Color, Ellipse, Rectangle, RoundedRectangle, Line, Rotate
+from kivy.graphics import Color, Ellipse, Rectangle, RoundedRectangle, Line, Rotate, PushMatrix, PopMatrix
 from kivy.metrics import dp
 from kivy.properties import NumericProperty
 from kivy.uix.behaviors import ButtonBehavior
@@ -311,11 +311,14 @@ class SpinCircle(Widget):
         super().__init__(**kwargs)
         self._rot = None
         with self.canvas:
+            # PushMatrix/PopMatrix 把旋转关在盒子里，避免带动文字/背景一起转
+            PushMatrix()
             Color(*SUB)                                   # 淡灰完整底圈
             self._track = Line(circle=(0, 0, dp(15)), width=dp(2.5))
             Color(*ACCENT)                                # 高亮圆弧（270°）
             self._rot = Rotate(angle=0, origin=(0, 0))
             self._arc = Line(circle=(0, 0, dp(15), 0, 270), width=dp(3))
+            PopMatrix()
         self.bind(pos=self._redraw, size=self._redraw)
         self._redraw()
         anim = Animation(angle=360, duration=0.8)
@@ -331,28 +334,21 @@ class SpinCircle(Widget):
 
 
 class BusyOverlay(FloatLayout):
-    """点按后立刻显示的转圈提示：先响应，再去跳系统页。"""
+    """跳转提示：只在中间显示一个小卡片转圈，不压暗整个屏幕。"""
 
     def __init__(self, text="正在跳转…", **kwargs):
         super().__init__(**kwargs)
-        with self.canvas.before:
-            Color(0, 0, 0, 0.35)
-            self._bg = Rectangle(pos=self.pos, size=self.size)
-        self.bind(pos=self._redraw, size=self._redraw)
-
-        box = BoxLayout(orientation="vertical", spacing=dp(10),
-                        size_hint=(None, None), size=(dp(180), dp(110)))
-        box.pos_hint = {"center_x": 0.5, "center_y": 0.5}
-        # 丝滑转圈：小圆点绕圈跑，每帧插值（兼容精简版 Kivy）
+        # 不画全屏黑遮罩；用一个圆角白底小卡片承载转圈，背景保持可见
+        card = RoundCard(orientation="vertical", spacing=dp(8),
+                         padding=[dp(16), dp(14), dp(16), dp(14)],
+                         size_hint=(None, None), size=(dp(170), dp(104)))
+        card.pos_hint = {"center_x": 0.5, "center_y": 0.5}
         spin = SpinCircle(size_hint=(None, None), size=(dp(44), dp(44)))
         spin.pos_hint = {"center_x": 0.5, "center_y": 0.5}
-        box.add_widget(spin)
-        box.add_widget(Label(text=text, color=(1, 1, 1, 1), font_size=dp(13)))
-        self.add_widget(box)
-
-    def _redraw(self, *args):
-        self._bg.pos = self.pos
-        self._bg.size = self.size
+        card.add_widget(spin)
+        card.add_widget(Label(text=text, color=TEXT, font_size=dp(13),
+                              halign="center", valign="middle"))
+        self.add_widget(card)
 
 # ---------- 主页 ----------
 class HomeScreen(BoxLayout):
@@ -414,10 +410,8 @@ class HomeScreen(BoxLayout):
         """切换模式：命中缓存瞬间显示（不卡），未命中才在展示区转圈后构建。
         快速连点只会构建一次目标模式，不会堆积重建任务。"""
         key = self._page_key(tab)
-        # 先把高亮切过去
-        for m, b in getattr(self, buttons, {}).items():
-            b.color = ACCENT if m == (self.desktop_mode if tab == "desktop" else self.clean_mode) else SUB
-            b.bold = (m == (self.desktop_mode if tab == "desktop" else self.clean_mode))
+        # 页面构建时已按各自 mode 设好按钮高亮（active= 参数），这里不再事后改，
+        # 避免缓存多页后 self._mode_buttons 指向错误页面导致高亮错位。
         if key in self._pages:
             # 缓存命中：直接切换，无转圈、无重建
             self.content.clear_widgets()
@@ -635,8 +629,16 @@ class HomeScreen(BoxLayout):
         if not self._is_android():
             self._popup(preview_text)
             return
-        # 先立刻显示转圈，再跳系统页；图标/数据加载都放在后面，不让界面看起来卡住
+        # 防重复：先把上一次没消失的转圈清掉，避免快速多点堆一堆
+        if getattr(self, "_jump_overlay", None) is not None:
+            if self._jump_overlay in Window.children:
+                Window.remove_widget(self._jump_overlay)
+            self._jump_overlay = None
+        if getattr(self, "_jump_remove_evt", None) is not None:
+            self._jump_remove_evt.cancel()
+            self._jump_remove_evt = None
         overlay = BusyOverlay(text)
+        self._jump_overlay = overlay
         Window.add_widget(overlay)
 
         def do(dt):
@@ -648,8 +650,11 @@ class HomeScreen(BoxLayout):
             def remove(dt2):
                 if overlay in Window.children:
                     Window.remove_widget(overlay)
+                if overlay is self._jump_overlay:
+                    self._jump_overlay = None
+                self._jump_remove_evt = None
 
-            Clock.schedule_once(remove, 0.5)
+            self._jump_remove_evt = Clock.schedule_once(remove, 0.5)
 
         Clock.schedule_once(do, 0.05)
 
