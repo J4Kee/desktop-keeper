@@ -331,8 +331,22 @@ class HomeScreen(BoxLayout):
                         spacing=dp(10), size_hint_y=None)
         box.bind(minimum_height=box.setter("height"))
 
-        # 很久没用的
         unused = cleanup.unused_apps(self.apps)
+        ranked = cleanup.space_ranking(self.apps)[:8]
+
+        # 真机上暂时没有大小 / 使用时长数据：列出所有应用，点「去设置」照样能看存储、清缓存、卸载
+        if not unused and not ranked:
+            box.add_widget(left_label("真机第一版还没有大小/使用时长数据，这里列出所有应用；点「去设置」可看存储、清缓存或卸载", 12, SUB))
+            card_all = RoundCard(orientation="vertical", padding=[dp(14), dp(8), dp(14), dp(8)],
+                                 size_hint_y=None, spacing=dp(2))
+            for app in self.apps:
+                card_all.add_widget(CleanupRow(app, app["category"], "去设置", self._go_settings))
+            card_all.bind(minimum_height=card_all.setter("height"))
+            box.add_widget(card_all)
+            scroll.add_widget(box)
+            return scroll
+
+        # 很久没用的
         box.add_widget(left_label(f"很久没用的应用（超过 {cleanup.UNUSED_DAYS} 天） · {len(unused)} 个", 13, SUB, bold=True))
         card = RoundCard(orientation="vertical", padding=[dp(14), dp(8), dp(14), dp(8)],
                          size_hint_y=None, spacing=dp(2))
@@ -345,7 +359,6 @@ class HomeScreen(BoxLayout):
         box.add_widget(card)
 
         # 占空间排行
-        ranked = cleanup.space_ranking(self.apps)[:8]
         box.add_widget(left_label(f"占空间排行 · 共 {cleanup.total_size_mb(self.apps)} MB", 13, SUB, bold=True))
         card2 = RoundCard(orientation="vertical", padding=[dp(14), dp(8), dp(14), dp(8)],
                           size_hint_y=None, spacing=dp(2))
